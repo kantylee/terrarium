@@ -1,5 +1,5 @@
 // 手機 3D 爬蟲道具箱控制器：
-// 4 大道具：🦗 3D 活餌蟲罐（傾斜倒蟲） / 💦 噴霧加濕器 / 🔦 移動暖燈與 UV 紫光燈 / 🫧 敲玻璃
+// 3 大養爬道具：🪲 3D 活餌蟲罐（傾斜倒蟲） / 💦 噴霧加濕器 / 🔦 移動暖燈與 UV 紫光燈
 
 import { BUG_TYPES, JAR_CONFIG } from '../shared/config.js';
 import { TerrariumLink } from '../shared/link.js';
@@ -27,8 +27,6 @@ const lampOverlay = document.getElementById('lamp-overlay');
 const lampPad = document.getElementById('lamp-pad');
 const lampDot = document.getElementById('lamp-dot');
 const btnLampMode = document.getElementById('btn-lamp-mode');
-const tapOverlay = document.getElementById('tap-overlay');
-const tapBtn = document.getElementById('btn-big-tap');
 
 const params = new URLSearchParams(window.location.search);
 const isEmbedded = params.get('embedded') === '1';
@@ -41,8 +39,8 @@ const link = new TerrariumLink('jar', { room: roomCode, embedded: isEmbedded });
 const physics = new BugJarPhysics();
 const scene = new BugJarScene(stageEl);
 
-let currentBugId = 'cricket';
-let currentTool = 'jar'; // 'jar' | 'mist' | 'lamp' | 'tap'
+let currentBugId = 'dubia';
+let currentTool = 'jar'; // 'jar' | 'mist' | 'lamp'
 let lampMode = 'warm';
 let pendingPourCount = 0;
 let lastSendTime = 0;
@@ -94,7 +92,7 @@ if (!isEmbedded && window.isSecureContext && !tiltInput.needsIosPermission) {
   });
 }
 
-// 切換活餌／基因蟲種類
+// 切換活餌／爬蟲補劑種類
 bugButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
     const id = btn.dataset.bug;
@@ -103,18 +101,20 @@ bugButtons.forEach((btn) => {
     currentBugId = id;
     bugButtons.forEach((b) => b.classList.toggle('active', b.dataset.bug === id));
     scene.setBugType(spec);
-    physics.setLiveliness(spec.behavior === 'fly' ? 1.8 : (spec.behavior === 'hop' ? 1.25 : 0.45));
+    const liveliness = spec.behavior === 'moth' ? 1.85
+      : spec.behavior === 'hop' ? 1.35
+        : spec.behavior === 'scuttle' ? 1.15 : 0.25;
+    physics.setLiveliness(liveliness);
     physics.resetFull();
   });
 });
 
-// 切換 4 大互動道具
+// 切換 3 大互動道具
 function setTool(tool) {
   currentTool = tool;
   toolButtons.forEach((b) => b.classList.toggle('active', b.dataset.tool === tool));
   mistOverlay.classList.toggle('active', tool === 'mist');
   lampOverlay.classList.toggle('active', tool === 'lamp');
-  tapOverlay.classList.toggle('active', tool === 'tap');
 }
 toolButtons.forEach((btn) => btn.addEventListener('click', () => setTool(btn.dataset.tool)));
 
@@ -158,15 +158,6 @@ lampPad.addEventListener('pointermove', (ev) => { if (draggingLamp) sendLampPos(
 lampPad.addEventListener('pointerup', () => { draggingLamp = false; });
 lampPad.addEventListener('pointercancel', () => { draggingLamp = false; });
 
-// 🫧 敲玻璃
-tapBtn.addEventListener('pointerdown', () => {
-  link.send(MSG_TYPE.TAP, { xNorm: 0.25 + Math.random() * 0.5, yNorm: 0.45, strength: 1.0 }, 'tank');
-  tapBtn.classList.add('pulse');
-  setTimeout(() => tapBtn.classList.remove('pulse'), 180);
-  if (navigator.vibrate) navigator.vibrate(25);
-  showFeedback('🫧 咚！敲了一下爬蟲箱玻璃');
-});
-
 // 雙向回饋通知
 function showFeedback(text) {
   feedbackPill.textContent = text;
@@ -180,11 +171,6 @@ link.on(MSG_TYPE.EATEN, (data) => {
   eatenTotal++;
   if (navigator.vibrate) navigator.vibrate(15);
   showFeedback(`🦎 ${data.species || '爬蟲'}${data.method || '捕食'}！(${eatenTotal})`);
-});
-
-link.on(MSG_TYPE.SPOOK, (data) => {
-  if (navigator.vibrate) navigator.vibrate([25, 30, 25]);
-  showFeedback(`🦎 ${data.species}${data.action || '受到驚嚇！'}`);
 });
 
 link.on(MSG_TYPE.MUTATE, (data) => {

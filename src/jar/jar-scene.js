@@ -10,7 +10,7 @@ import { BUG_TYPES, JAR_CONFIG } from '../shared/config.js';
 export class BugJarScene {
   constructor(container) {
     this.container = container;
-    this.currentBug = BUG_TYPES.cricket;
+    this.currentBug = BUG_TYPES.dubia;
     this.labelStatus = '連線中…';
     this.labelSub = '歪斜手機把活餌倒進箱裡';
 
@@ -247,7 +247,7 @@ export class BugJarScene {
     for (const ch of this.lidPivot.children) ch.position.x = -side * 0.50;
     this.lidPivot.rotation.z = -side * physics.lidAngle;
 
-    if (this.currentBug.id === 'gene_prism') {
+    if (this.currentBug.id === 'rad_beetle') {
       const hue = (timeSec * 0.22) % 1;
       this.neonRingMat.color.setHSL(hue, 1.0, 0.62);
       this.bugMat.color.setHSL(hue, 1.0, 0.65);

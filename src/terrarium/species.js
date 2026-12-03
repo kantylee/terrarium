@@ -104,13 +104,13 @@ function resolvePalette(entity, time, uvLit) {
     };
   }
 
-  if (entity.mutation === 'prism') {
-    const h1 = (time * 95 + entity.phase * 57) % 360;
-    const h2 = (h1 + 125) % 360;
+  if (entity.mutation === 'biolum') {
+    const h1 = (time * 90 + entity.phase * 57) % 360;
+    const h2 = (h1 + 115) % 360;
     return {
       ...base,
-      palette: { core: `hsl(${h1}, 100%, 70%)`, glow: `hsl(${h1}, 95%, 36%)` },
-      accent: { core: `hsl(${h2}, 100%, 72%)`, glow: `hsl(${h2}, 95%, 38%)` },
+      palette: { core: `hsl(${h1}, 100%, 68%)`, glow: `hsl(${h1}, 95%, 34%)` },
+      accent: { core: `hsl(${h2}, 100%, 72%)`, glow: `hsl(${h2}, 95%, 36%)` },
     };
   }
 
@@ -125,8 +125,8 @@ function resolvePalette(entity, time, uvLit) {
     };
   }
 
-  if (entity.mutation === 'volt') {
-    return { ...base, accent: NEON_PALETTE.cyan };
+  if (entity.mutation === 'jade') {
+    return { ...base, accent: NEON_PALETTE.jade };
   }
   return base;
 }
@@ -137,9 +137,9 @@ export function drawReptile(ctx, entity, time, habitat) {
   const spec = resolvePalette(entity, time, uvLit);
   const scale = entity.scale ?? 1.0;
 
-  // 變異星塵尾跡
+  // 蛻變微光尾跡
   if (entity.trail && entity.trail.length > 0) {
-    const tPal = mutation === 'prism' ? spec.palette : NEON_PALETTE.cyan;
+    const tPal = mutation === 'biolum' ? spec.palette : NEON_PALETTE.jade;
     for (const pt of entity.trail) {
       const a = Math.max(0, pt.life / pt.maxLife) * 0.6;
       neonDot(ctx, tPal, pt.x, pt.y, (1.1 + a * 1.4) * scale, a);
@@ -182,27 +182,19 @@ export function drawReptile(ctx, entity, time, habitat) {
     case 'scorpion':  drawScorpion(ctx, spec, entity, time, uvLit); break;
   }
 
-  // 🧬 電弧蛻變特效
-  if (mutation === 'volt') {
-    const tick = Math.floor(time * 14 + phase * 3);
-    const r = spec.radius;
-    for (let k = 0; k < 2; k++) {
-      const a = (tick * 2.1 + k * 3.1) % (Math.PI * 2);
-      const x0 = Math.cos(a) * r * 0.7;
-      const y0 = Math.sin(a) * r * 0.55;
-      const x2 = Math.cos(a + 0.95) * r * 0.95;
-      const y2 = Math.sin(a + 0.95) * r * 0.72;
-      neonStroke(ctx, NEON_PALETTE.cyan, (c) => {
-        c.moveTo(x0, y0);
-        c.lineTo((x0 + x2) * 0.5 + Math.sin(tick * 7 + k) * 5, (y0 + y2) * 0.5 + Math.cos(tick * 5 + k) * 5);
-        c.lineTo(x2, y2);
-      }, 1.0, 0.85);
+  // 🧬 蛻皮進化疊加視覺特效
+  if (mutation === 'jade') {
+    // 翠玉生命光點柔和環繞
+    const r = spec.radius * 0.9;
+    for (let k = 0; k < 3; k++) {
+      const a = time * 2.4 + phase + (Math.PI * 2 * k) / 3;
+      neonDot(ctx, NEON_PALETTE.jade, Math.cos(a) * r, Math.sin(a) * r * 0.55 - 4, 1.5, 0.85);
     }
-  } else if (mutation === 'prism') {
+  } else if (mutation === 'biolum') {
     const a1 = time * 4.2 + phase;
     const r = spec.radius * 0.95;
-    neonDot(ctx, spec.palette, Math.cos(a1) * r, Math.sin(a1) * r * 0.65, 1.7, 0.9);
-    neonDot(ctx, spec.accent, Math.cos(a1 + Math.PI) * r, Math.sin(a1 + Math.PI) * r * 0.65, 1.7, 0.9);
+    neonDot(ctx, spec.palette, Math.cos(a1) * r, Math.sin(a1) * r * 0.65, 1.8, 0.92);
+    neonDot(ctx, spec.accent, Math.cos(a1 + Math.PI) * r, Math.sin(a1 + Math.PI) * r * 0.65, 1.8, 0.92);
   }
 
   if (entity.happyTimer > 0) {

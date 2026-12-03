@@ -278,23 +278,6 @@ export class Habitat {
     }
   }
 
-  _drawNeonSign(ctx, cx, topY, chars, borderPal, textPal, alpha) {
-    const boxW = 30;
-    const boxH = chars.length * 26 + 14;
-    const x = cx - boxW / 2;
-    neonStroke(ctx, borderPal, (c) => { c.roundRect(x, topY, boxW, boxH, 5); }, 1.1, alpha * 0.8);
-    ctx.save();
-    ctx.globalAlpha = Math.min(1, alpha * 1.15);
-    ctx.font = '700 16px "PingFang TC", "Noto Sans TC", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = textPal.core;
-    ctx.shadowColor = textPal.core;
-    ctx.shadowBlur = 11;
-    chars.forEach((ch, idx) => ctx.fillText(ch, cx, topY + 20 + idx * 26));
-    ctx.restore();
-  }
-
   drawBack(ctx, time, holoMode = false) {
     const w = this.w;
     const h = this.h;
@@ -339,22 +322,7 @@ export class Habitat {
     }, 1.7, 0.95);
     neonLine(ctx, lampPal, this.lamp.x - 32, TERRARIUM_CONFIG.roofY + 2, this.lamp.x + 32, TERRARIUM_CONFIG.roofY + 2, 2.2, 0.95);
 
-    // 2. 港風賽博微縮招牌（延續系列原創世界觀！）
-    const flick = Math.sin(time * 21) * Math.sin(time * 3.1) > 0.93 ? 0.28 : 1.0;
-    const signAlpha = (holoMode ? 0.3 : 0.38) * flick;
-    if (this.theme === 'rainforest') {
-      this._drawNeonSign(ctx, w * 0.07, 95, ['養', '爬'], NEON_PALETTE.lime, NEON_PALETTE.cyan, signAlpha);
-      if (w >= 540) {
-        this._drawNeonSign(ctx, w * 0.93, 95, ['蛻', '變'], NEON_PALETTE.magenta, NEON_PALETTE.amber, signAlpha);
-      }
-    } else {
-      this._drawNeonSign(ctx, w * 0.07, 95, ['沙', '漠'], NEON_PALETTE.orange, NEON_PALETTE.amber, signAlpha);
-      if (w >= 540) {
-        this._drawNeonSign(ctx, w * 0.93, 95, ['紫', '光'], NEON_PALETTE.uv, NEON_PALETTE.uvGlow, signAlpha);
-      }
-    }
-
-    // 3. 背景植物（雨林龜背竹／蕨類 或 荒漠霓虹仙人掌）
+    // 2. 背景植物（雨林龜背竹／蕨類 或 荒漠霓虹仙人掌）
     if (this.theme === 'rainforest') {
       const plantPal = isUv ? NEON_PALETTE.uvGlow : NEON_PALETTE.lime;
       for (const f of this.ferns) {
@@ -481,7 +449,7 @@ export class Habitat {
       neonCircle(ctx, NEON_PALETTE.cyan, d.x, d.y, d.r, 0.95, a);
     }
 
-    // 敲玻璃 / 進化光環
+    // 蛻皮進化 / 孵化擴散光環
     for (const s of this.shockwaves) {
       const pal = s.palette || NEON_PALETTE.white;
       neonCircle(ctx, pal, s.x, s.y, s.radius, 1.5, s.alpha * 0.85);

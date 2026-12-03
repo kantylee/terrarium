@@ -1,11 +1,11 @@
 // 爬蟲生態系統 AI：
 // - 變色龍沿樹枝曲線漫步＋鎖定獵物彈舌秒殺
 // - 豹紋守宮 360° 貼玻璃壁自由攀爬
-// - 鬆獅蜥主動尋找 UVB 暖燈光錐攤平曬背＋敲缸炸鬍鬚
+// - 鬆獅蜥主動尋找 UVB 暖燈光錐攤平曬背＋同類相遇點頭炸鬍鬚示威
 // - 紅眼樹蛙受噴霧加濕激發拋物線彈跳＋鼓喉鳴叫＋彈舌捕蟲
-// - 霓虹星龜慢活啃食＋敲缸縮殼
+// - 霓虹星龜慢活啃食＋遇到蛇靠近時害羞縮殼
 // - 賽博帝王蠍夜間巡邏＋UV 紫光螢光反應
-// - 煉金基因蟲觸發「霓虹蛻皮進化」＋兩隻變異爬蟲相遇孵化迷你小爬蟲寶寶！
+// - 琥珀蜜露／輻射甲蟲觸發「霓虹蛻皮進化」＋兩隻變異爬蟲相遇孵化迷你小爬蟲寶寶！
 
 import { MUTATIONS, TERRARIUM_CONFIG } from '../shared/config.js';
 import { REPTILE_SPECIES, drawReptile } from './species.js';
@@ -15,7 +15,6 @@ export class TerrariumEcosystem {
     this.habitat = habitat;
     this.bugs = bugSystem;
     this.onEat = callbacks.onEat || (() => {});
-    this.onSpook = callbacks.onSpook || (() => {});
     this.onMutate = callbacks.onMutate || (() => {});
     this.onHatch = callbacks.onHatch || (() => {});
     this.onCroak = callbacks.onCroak || (() => {});
@@ -156,33 +155,27 @@ export class TerrariumEcosystem {
     if (croaked) this.onCroak();
   }
 
-  onGlassTap(x, y, strength = 1.0) {
-    this.habitat.addShockwave(x, y, strength);
-    let reaction = null;
-
-    for (const c of this.getActiveCreatures()) {
-      const dist = Math.hypot(c.x - x, c.y - y);
-      if (dist > 260) continue;
-
-      c.spookTimer = 1.6;
-      if (c.spec.id === 'dragon') {
-        c.beardHold = 4.0;
-        reaction = { species: '賽博鬆獅蜥', action: '炸開霓虹鬍鬚點頭示威！' };
-      } else if (c.spec.id === 'tortoise') {
-        c.tuckTimer = 3.8;
-        if (!reaction) reaction = { species: '霓虹星龜', action: '害羞縮進龜殼裡了！' };
-      } else if (c.spec.id === 'frog' && c.onGround) {
-        c.vx = (c.x >= x ? 1 : -1) * 95;
-        c.vy = -195;
-        c.onGround = false;
-      } else if (c.spec.id === 'gecko') {
-        c.targetX = 60 + Math.random() * (this.habitat.w - 120);
-        c.targetY = 90 + Math.random() * (this.habitat.h - 210);
+  _updateNaturalInteractions() {
+    // 爬蟲間的自然互動（領地示威與警戒縮殼）：
+    // - 兩隻鬆獅蜥相遇會彼此點頭炸鬍鬚宣示領地
+    // - 大蛇游近星龜時，星龜會害羞縮一下頭
+    const active = this.getActiveCreatures();
+    for (let i = 0; i < active.length; i++) {
+      const a = active[i];
+      for (let j = i + 1; j < active.length; j++) {
+        const b = active[j];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (dist > 78) continue;
+        if (a.spec.id === 'dragon' && b.spec.id === 'dragon') {
+          if (a.beardHold <= 0) a.beardHold = 2.6;
+          if (b.beardHold <= 0) b.beardHold = 2.6;
+        }
+        if (a.spec.id === 'tortoise' && b.spec.id === 'snake' && a.tuckTimer <= 0) {
+          a.tuckTimer = 2.4;
+        } else if (b.spec.id === 'tortoise' && a.spec.id === 'snake' && b.tuckTimer <= 0) {
+          b.tuckTimer = 2.4;
+        }
       }
-    }
-
-    if (reaction) {
-      this.onSpook(reaction.species, reaction.action);
     }
   }
 
@@ -226,7 +219,7 @@ export class TerrariumEcosystem {
         if (Math.hypot(a.x - b.x, a.y - b.y) < 58) {
           this.breedCooldown = 24.0;
           const parent = Math.random() < 0.5 ? a : b;
-          const babyMut = a.mutation === b.mutation ? a.mutation : 'prism';
+          const babyMut = a.mutation === b.mutation ? a.mutation : 'biolum';
           const mx = (a.x + b.x) * 0.5;
           const my = (a.y + b.y) * 0.5;
           this._spawnById(parent.spec.id, true, {
@@ -262,6 +255,7 @@ export class TerrariumEcosystem {
     const w = this.habitat.w;
     const h = this.habitat.h;
     this._tryMutantHatching(dt);
+    this._updateNaturalInteractions();
 
     for (let i = this.creatures.length - 1; i >= 0; i--) {
       const c = this.creatures[i];

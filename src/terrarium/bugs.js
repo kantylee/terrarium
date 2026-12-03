@@ -1,7 +1,9 @@
-// 活餌與煉金基因蟲物理系統：
-// - 蟋蟀 (cricket / gene_volt)：落地後間歇性拋物線彈跳逃跑！
-// - 麵包蟲 (mealworm / gene_prism)：地面緩慢扭動蠕行
-// - 螢火蟲 (firefly)：空中發光閃爍盤旋（變色龍與樹蛙彈舌首選目標！）
+// 爬蟲專屬活餌與補劑物理系統：
+// - 杜比亞蟑螂 (dubia)：落地後沿紅土快速竄逃
+// - 跳躍草蜢 (locust)：間歇性高彈力拋物線跳躍
+// - 趨光夜蛾 (moth)：拍動雙翅主動飛向 UVB / UV 燈光錐周圍盤旋！
+// - 琥珀蜜露 (amber_jelly)：發光六角蜜滴，吃下觸發「翠玉蛻皮」
+// - 輻射甲蟲 (rad_beetle)：高能生物螢光甲蟲，吃下觸發「生物螢光蛻變」
 
 import { BUG_TYPES, TERRARIUM_CONFIG } from '../shared/config.js';
 import { neonCircle, neonDot, neonStroke } from './neon-draw.js';
@@ -12,8 +14,8 @@ export class BugSystem {
     this.sparkles = [];
   }
 
-  spawn(x, count = 1, bugTypeId = 'cricket', habitat = null) {
-    const type = BUG_TYPES[bugTypeId] || BUG_TYPES.cricket;
+  spawn(x, count = 1, bugTypeId = 'dubia', habitat = null) {
+    const type = BUG_TYPES[bugTypeId] || BUG_TYPES.dubia;
     const [minLife, maxLife] = type.lifetime;
     const worldW = habitat ? habitat.w : TERRARIUM_CONFIG.refWidth;
 
@@ -30,10 +32,10 @@ export class BugSystem {
       this.items.push({
         x: bx,
         y: by,
-        vx: (Math.random() - 0.5) * 48,
-        vy: type.behavior === 'fly' ? 28 + Math.random() * 25 : 40 + Math.random() * 40,
+        vx: (Math.random() - 0.5) * 52,
+        vy: type.behavior === 'moth' ? 24 + Math.random() * 22 : 42 + Math.random() * 38,
         facing: Math.random() < 0.5 ? 1 : -1,
-        hopTimer: 0.6 + Math.random() * 1.4,
+        hopTimer: 0.5 + Math.random() * 1.4,
         phase: Math.random() * Math.PI * 2,
         age: 0,
         maxAge: minLife + Math.random() * (maxLife - minLife),
@@ -73,13 +75,14 @@ export class BugSystem {
 
       const floorY = habitat.getGroundY(b.x) - 3;
 
-      if (b.type.behavior === 'fly') {
-        // 螢火蟲：空中優雅盤旋閃爍
-        const hoverY = TERRARIUM_CONFIG.roofY + 75 + Math.sin(b.phase * 3) * 55;
-        b.vx += Math.sin(time * 2.6 + b.phase) * 55 * dt;
-        b.vy += ((hoverY - b.y) * 1.2 + Math.cos(time * 3.4 + b.phase) * 32) * dt;
-        b.vx = Math.max(-56, Math.min(56, b.vx * Math.pow(0.55, dt)));
-        b.vy = Math.max(-48, Math.min(48, b.vy * Math.pow(0.55, dt)));
+      if (b.type.behavior === 'moth') {
+        // 🦋 趨光夜蛾：會自然往頂部暖燈 / UV 燈光錐周圍盤旋飛舞！
+        const targetX = habitat.lamp.x + Math.sin(time * 1.6 + b.phase) * 115;
+        const targetY = TERRARIUM_CONFIG.roofY + 86 + Math.cos(time * 2.1 + b.phase * 2) * 58;
+        b.vx += ((targetX - b.x) * 1.15 + Math.sin(time * 4.2 + b.phase) * 35) * dt;
+        b.vy += ((targetY - b.y) * 1.25 + Math.cos(time * 3.8 + b.phase) * 28) * dt;
+        b.vx = Math.max(-68, Math.min(68, b.vx * Math.pow(0.45, dt)));
+        b.vy = Math.max(-54, Math.min(54, b.vy * Math.pow(0.45, dt)));
         b.x += b.vx * dt;
         b.y += b.vy * dt;
         if (b.x < 24) { b.x = 24; b.vx = Math.abs(b.vx); }
@@ -88,7 +91,6 @@ export class BugSystem {
         if (b.y > floorY - 26) { b.y = floorY - 26; b.vy = -Math.abs(b.vy); }
         b.onGround = false;
       } else {
-        // 蟋蟀 & 麵包蟲：受重力落地
         if (!b.onGround) {
           b.vy += g * dt;
           b.x += b.vx * dt;
@@ -100,20 +102,28 @@ export class BugSystem {
             b.onGround = true;
           }
         } else if (b.type.behavior === 'hop') {
-          // 蟋蟀間歇性拋物線彈跳！
+          // 🦗 跳躍草蜢：大跨度拋物線彈跳
           b.hopTimer -= dt;
           if (b.hopTimer <= 0) {
             b.facing = Math.random() < 0.5 ? 1 : -1;
-            b.vx = b.facing * (45 + Math.random() * 55);
-            b.vy = -(135 + Math.random() * 85);
+            b.vx = b.facing * (55 + Math.random() * 60);
+            b.vy = -(155 + Math.random() * 85);
             b.onGround = false;
-            b.hopTimer = 1.1 + Math.random() * 1.8;
+            b.hopTimer = 1.0 + Math.random() * 1.7;
           }
-        } else {
-          // 麵包蟲緩慢扭動爬行
-          b.x += b.facing * 12 * dt;
+        } else if (b.type.behavior === 'scuttle') {
+          // 🪲 杜比亞蟑螂 / ☢️ 輻射甲蟲：快速間歇竄爬
+          b.hopTimer -= dt;
+          if (b.hopTimer <= 0) {
+            if (Math.random() < 0.45) b.facing *= -1;
+            b.hopTimer = 0.8 + Math.random() * 1.4;
+          }
+          const spd = b.type.id === 'rad_beetle' ? 28 : 34;
+          b.x += b.facing * spd * dt;
           b.y = habitat.getGroundY(b.x) - 3;
-          if (Math.random() < dt * 0.4) b.facing *= -1;
+        } else {
+          // 🍯 琥珀蜜露：靜靜停在土上發光引誘爬蟲
+          b.y = floorY;
         }
 
         if (b.x < 20) { b.x = 20; b.vx = Math.abs(b.vx); b.facing = 1; }
@@ -136,49 +146,62 @@ export class BugSystem {
     for (const b of this.items) {
       const fade = Math.min(1, (b.maxAge - b.age) / 2.0);
       let pal = { core: b.type.core, glow: b.type.glow };
-      if (b.type.id === 'gene_prism') {
-        const hue = (time * 165 + b.phase * 60) % 360;
-        pal = { core: `hsl(${hue}, 100%, 70%)`, glow: `hsl(${hue}, 95%, 36%)` };
+      const d = b.facing;
+
+      if (b.type.id === 'rad_beetle') {
+        const hue = 165 + Math.sin(time * 5 + b.phase) * 35;
+        pal = { core: `hsl(${hue}, 100%, 66%)`, glow: `hsl(${hue}, 95%, 32%)` };
       }
 
-      if (b.type.behavior === 'fly') {
-        const blink = 0.55 + Math.sin(time * 9 + b.phase) * 0.45;
-        neonCircle(ctx, pal, b.x, b.y, 5.2, 0.9, fade * blink * 0.65);
-        neonDot(ctx, pal, b.x, b.y, 2.7, fade * blink);
-        // 拍動小翅膀
-        const wing = Math.sin(time * 28 + b.phase) * 3.2;
-        neonStroke(ctx, { core: '#ffffff', glow: pal.core }, (c) => {
-          c.moveTo(b.x, b.y); c.lineTo(b.x - 5, b.y - 3 + wing);
-          c.moveTo(b.x, b.y); c.lineTo(b.x + 5, b.y - 3 - wing);
-        }, 0.9, fade * 0.75);
-      } else if (b.type.behavior === 'hop') {
-        // 蟋蟀剪影（含後彈跳腿與觸角）
-        const d = b.facing;
+      if (b.type.behavior === 'moth') {
+        // 🦋 趨光夜蛾：雙翅振翼
+        const flap = Math.sin(time * 22 + b.phase) * 5.5;
         neonStroke(ctx, pal, (c) => {
-          c.moveTo(b.x - d * 5, b.y);
-          c.lineTo(b.x + d * 4, b.y - 1);
-          // 摺疊後跳腿
+          c.moveTo(b.x, b.y);
+          c.quadraticCurveTo(b.x - 7, b.y - 6 + flap, b.x - 9, b.y + 2 + flap * 0.5);
+          c.lineTo(b.x, b.y + 2);
+          c.moveTo(b.x, b.y);
+          c.quadraticCurveTo(b.x + 7, b.y - 6 + flap, b.x + 9, b.y + 2 + flap * 0.5);
+          c.lineTo(b.x, b.y + 2);
+        }, 1.25, fade * 0.9);
+        neonDot(ctx, { core: '#ffffff', glow: pal.core }, b.x, b.y, 1.8, fade);
+      } else if (b.type.behavior === 'hop') {
+        // 🦗 跳躍草蜢
+        neonStroke(ctx, pal, (c) => {
+          c.moveTo(b.x - d * 6, b.y);
+          c.lineTo(b.x + d * 5, b.y - 1.5);
           c.moveTo(b.x - d * 1, b.y);
-          c.lineTo(b.x - d * 4, b.y - 6);
-          c.lineTo(b.x - d * 7, b.y + 1);
-          // 長觸鬚
-          c.moveTo(b.x + d * 4, b.y - 1);
-          c.lineTo(b.x + d * 9, b.y - 5);
+          c.lineTo(b.x - d * 4, b.y - 7);
+          c.lineTo(b.x - d * 8, b.y + 1);
+          c.moveTo(b.x + d * 5, b.y - 1.5);
+          c.lineTo(b.x + d * 9, b.y - 5.5);
+        }, 1.35, fade);
+      } else if (b.type.behavior === 'jelly') {
+        // 🍯 琥珀蜜露：六角發光果凍滴
+        const r = b.type.radius + Math.sin(time * 5 + b.phase) * 0.5;
+        neonStroke(ctx, pal, (c) => {
+          for (let k = 0; k < 6; k++) {
+            const a = (Math.PI / 3) * k - Math.PI / 6;
+            const px = b.x + Math.cos(a) * r;
+            const py = b.y - 1.5 + Math.sin(a) * r;
+            if (k === 0) c.moveTo(px, py);
+            else c.lineTo(px, py);
+          }
+          c.closePath();
+        }, 1.3, fade * 0.95);
+        neonDot(ctx, pal, b.x, b.y - 1.5, 2.0, fade);
+      } else {
+        // 🪲 杜比亞蟑螂 / ☢️ 輻射甲蟲（帶橢圓背甲與雙觸鬚）
+        neonStroke(ctx, pal, (c) => {
+          c.ellipse(b.x, b.y - 1, 5.5, 2.8, 0, 0, Math.PI * 2);
+          c.moveTo(b.x + d * 5, b.y - 1.5);
+          c.lineTo(b.x + d * 9.5, b.y - 4.5);
+          c.moveTo(b.x + d * 5, b.y - 0.5);
+          c.lineTo(b.x + d * 9, b.y - 1.5);
         }, 1.3, fade);
         if (b.type.isGene) {
-          neonCircle(ctx, pal, b.x, b.y - 1, 6.2, 0.9, fade * 0.6);
-        }
-      } else {
-        // 麵包蟲 / 幻彩基因凍
-        const wig = Math.sin(time * 11 + b.phase) * 1.8;
-        if (b.type.id === 'gene_prism') {
-          neonCircle(ctx, pal, b.x, b.y - 1, 5.2, 1.15, fade * 0.85);
-          neonDot(ctx, pal, b.x, b.y - 1, 2.6, fade);
-        } else {
-          neonStroke(ctx, pal, (c) => {
-            c.moveTo(b.x - 6, b.y);
-            c.quadraticCurveTo(b.x, b.y - 3 + wig, b.x + 6, b.y);
-          }, 1.8, fade);
+          const pulse = 6.5 + Math.sin(time * 8 + b.phase) * 1.4;
+          neonCircle(ctx, pal, b.x, b.y - 1, pulse, 0.95, fade * 0.65);
         }
       }
     }

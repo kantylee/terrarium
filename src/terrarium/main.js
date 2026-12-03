@@ -36,7 +36,6 @@ const btnTheme = document.getElementById('btn-theme');
 const btnLamp = document.getElementById('btn-lamp');
 const btnMist = document.getElementById('btn-mist');
 const btnBugType = document.getElementById('btn-bug-type');
-const btnTapGlass = document.getElementById('btn-tap');
 const btnSound = document.getElementById('btn-sound');
 
 const speciesPanel = document.getElementById('species-panel');
@@ -82,19 +81,14 @@ const ecosystem = new TerrariumEcosystem(habitat, bugs, {
     audio.playTongueSnap();
     link.send(MSG_TYPE.EATEN, { species: speciesName, method, totalEaten }, 'jar');
   },
-  onSpook(speciesName, action) {
-    audio.playTap();
-    showToast(`🦎 ${speciesName} ${action}`);
-    link.send(MSG_TYPE.SPOOK, { species: speciesName, action }, 'jar');
-  },
   onMutate(speciesName, mutation, label) {
     audio.playMutate();
-    showToast(`🧬 ${speciesName} 霓虹蛻皮進化：【${label}】！`);
+    showToast(`🧬 ${speciesName} 蛻皮進化：【${label}】！`);
     link.send(MSG_TYPE.MUTATE, { species: speciesName, mutation, label }, 'jar');
   },
   onHatch(speciesName, mutation) {
     audio.playMutate();
-    showToast(`🥚 變異爬蟲孵化了【${speciesName}】！`);
+    showToast(`🥚 蛻變爬蟲孵化了【${speciesName}】！`);
     link.send(MSG_TYPE.HATCH, { species: speciesName, mutation }, 'jar');
   },
   onCroak() {
@@ -128,13 +122,6 @@ link.on(MSG_TYPE.MIST, (data) => {
 link.on(MSG_TYPE.LAMP, (data) => {
   habitat.setLamp(data.mode || null, data.xNorm != null ? Number(data.xNorm) : null);
   syncLampButton();
-});
-
-link.on(MSG_TYPE.TAP, (data) => {
-  const x = (data.xNorm ?? 0.5) * habitat.w;
-  const y = (data.yNorm ?? 0.5) * habitat.h;
-  audio.playTap();
-  ecosystem.onGlassTap(x, y, data.strength ?? 1.0);
 });
 
 link.on('presence', (p) => {
@@ -199,20 +186,20 @@ btnMist.addEventListener('click', () => {
   showToast('💦 嘶—— 噴霧加濕！樹蛙興奮彈跳了');
 });
 
-// 切換點擊投放的活餌種類
+// 切換點擊投放的活餌／補劑種類
+const BUG_ICONS = {
+  dubia: '🪲',
+  locust: '🦗',
+  moth: '🦋',
+  amber_jelly: '🍯',
+  rad_beetle: '☢️',
+};
 btnBugType.addEventListener('click', () => {
   bugTypeIdx = (bugTypeIdx + 1) % BUG_TYPE_ORDER.length;
   const b = BUG_TYPES[BUG_TYPE_ORDER[bugTypeIdx]];
-  btnBugType.textContent = b.isGene ? `🧬 ${b.name}` : `🦗 ${b.name}`;
-  showToast(b.isGene ? `🧬 煉金活餌：${b.name}（吃了觸發霓虹蛻皮進化！）` : `已切換活餌：${b.name}`);
-});
-
-// 敲玻璃
-btnTapGlass.addEventListener('click', () => {
-  const x = habitat.w * (0.3 + Math.random() * 0.4);
-  const y = habitat.h * (0.4 + Math.random() * 0.3);
-  audio.playTap();
-  ecosystem.onGlassTap(x, y, 1.0);
+  const icon = BUG_ICONS[b.id] || '🪲';
+  btnBugType.textContent = `${icon} ${b.name}`;
+  showToast(b.isGene ? `${icon} 特製補劑：${b.name}（吃了觸發蛻皮進化！）` : `已切換活餌：${b.name}`);
 });
 
 // 音效開關
@@ -253,7 +240,7 @@ const PRESETS = {
     ids: ['dragon', 'dragon', 'tortoise', 'scorpion', 'gecko', 'snake'],
   },
   chameleon: {
-    label: '🦎 變色龍狙擊隊（撒螢火蟲看齊發彈舌！）',
+    label: '🦎 變色龍狙擊隊（撒夜蛾看齊發彈舌！）',
     theme: 'rainforest',
     lamp: 'warm',
     ids: ['chameleon', 'chameleon', 'chameleon', 'chameleon', 'frog'],
@@ -459,7 +446,7 @@ qrModeToggle.addEventListener('click', () => { qrUseHttps = !qrUseHttps; updateQ
 btnCloseQr.addEventListener('click', () => qrModal.classList.remove('open'));
 qrModal.addEventListener('click', (e) => { if (e.target === qrModal) qrModal.classList.remove('open'); });
 
-// 畫布滑鼠互動：點上方燈條附近可移動暖燈，左鍵放活餌，右鍵/Shift 敲玻璃
+// 畫布滑鼠互動：點上方燈條附近可移動暖燈，點箱內投放活餌
 function getWorldCoords(ev) {
   const rect = canvas.getBoundingClientRect();
   let nx = (ev.clientX - rect.left) / rect.width;
@@ -470,10 +457,7 @@ function getWorldCoords(ev) {
 
 canvas.addEventListener('pointerdown', (ev) => {
   const { x, y, nx } = getWorldCoords(ev);
-  if (ev.button === 2 || ev.shiftKey) {
-    audio.playTap();
-    ecosystem.onGlassTap(x, y, 1.0);
-  } else if (y < TERRARIUM_CONFIG.roofY + 26) {
+  if (y < TERRARIUM_CONFIG.roofY + 26) {
     habitat.setLamp(null, nx);
   } else {
     bugs.spawn(x, 3, BUG_TYPE_ORDER[bugTypeIdx], habitat);

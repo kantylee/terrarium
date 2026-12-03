@@ -1,12 +1,10 @@
 // 霓虹爬蟲箱跨裝置通訊協議 + 房間碼管理（獨立於魚缸命名空間）
 
 export const MSG_TYPE = {
-  FEED: 'feed',         // 手機 -> 箱：倒出活餌／基因蟲 { count, angleDeg, bugType }
+  FEED: 'feed',         // 手機 -> 箱：倒出活餌／補劑 { count, angleDeg, bugType }
   MIST: 'mist',         // 手機 -> 箱：噴霧加濕 { xNorm, strength }
   LAMP: 'lamp',         // 手機 -> 箱：移動曬背燈或切換 UV 紫光 { active, xNorm, mode: 'warm' | 'uv' }
-  TAP: 'tap',           // 手機 -> 箱：敲擊玻璃 { xNorm, yNorm, strength }
   EATEN: 'eaten',       // 箱 -> 手機：爬蟲捕食成功 { species, method, totalEaten }
-  SPOOK: 'spook',       // 箱 -> 手機：鬆獅蜥炸鬍鬚／星龜縮殼 { species, action }
   MUTATE: 'mutate',     // 箱 -> 手機：霓虹蛻皮進化 { species, mutation, label }
   HATCH: 'hatch',       // 箱 -> 手機：孵化變異小爬蟲寶寶 { species, mutation }
   PRESENCE: 'presence', // 雙端在線狀態同步

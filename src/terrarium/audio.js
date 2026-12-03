@@ -1,4 +1,4 @@
-// 零外部音檔的爬蟲箱合成音效器（彈舌啪聲、噴霧嘶嘶聲、樹蛙鳴叫、蛻皮進化、敲玻璃）
+// 零外部音檔的爬蟲箱合成音效器（彈舌啪聲、噴霧嘶嘶聲、樹蛙鳴叫、蛻皮進化）
 
 export class TerrariumAudio {
   constructor() {
@@ -115,24 +115,6 @@ export class TerrariumAudio {
       osc.start(t + offset);
       osc.stop(t + offset + 0.1);
     });
-  }
-
-  playTap() {
-    if (!this.enabled) return;
-    this._ensureCtx();
-    if (!this.ctx) return;
-    const t = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(240, t);
-    osc.frequency.exponentialRampToValueAtTime(70, t + 0.14);
-    gain.gain.setValueAtTime(0.14, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.16);
   }
 
   playMutate() {

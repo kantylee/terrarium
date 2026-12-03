@@ -80,11 +80,6 @@ body.embedded .sensor-btn { display: none; }
   font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 0 36px rgba(94, 252, 255, 0.28);
   transition: transform 0.12s ease;
 }
-.big-circle-btn.tap {
-  border-color: #ffd15c;
-  background: radial-gradient(circle, rgba(255, 209, 92, 0.22), rgba(20, 14, 4, 0.88));
-  box-shadow: 0 0 36px rgba(255, 209, 92, 0.26);
-}
 .big-circle-btn small { font-size: 11.5px; font-weight: 500; opacity: 0.78; padding: 0 18px; text-align: center; }
 .big-circle-btn.pulse { transform: scale(0.92); }
 .big-icon { font-size: 40px; }
@@ -129,7 +124,7 @@ body.embedded .sensor-btn { display: none; }
 
 .pill-row { display: grid; gap: 5px; }
 .pill-row.potion-grid { grid-template-columns: repeat(5, 1fr); }
-.pill-row.tool-row-4  { grid-template-columns: repeat(4, 1fr); }
+.pill-row.tool-row-3  { grid-template-columns: repeat(3, 1fr); }
 
 .pill, .tool-btn {
   appearance: none; border: 1px solid rgba(114, 255, 141, 0.24);
