@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Neon Aquarium — 零依賴本機雙協議伺服器 (HTTP + HTTPS + SSE 即時跨屏橋接)
+Aquarium — 零依賴本機雙協議伺服器 (HTTP + HTTPS + SSE 即時跨屏橋接)
 
 - 若部署在 GitHub Pages，不需執行本檔（前端自動走 WebRTC P2P 跨裝置連線）
 - 若想在無外網或本機快速開發測試，執行 python3 server.py 即可啟動 HTTP (:8080) 與 HTTPS (:8443)
@@ -74,7 +74,7 @@ def ensure_self_signed_cert(lan_ip: str) -> bool:
         "x509_extensions = v3_ext\n"
         "\n"
         "[dn]\n"
-        "CN = NeonAquariumLocal\n"
+        "CN = AquariumLocal\n"
         "\n"
         "[v3_ext]\n"
         "basicConstraints = CA:FALSE\n"
@@ -339,7 +339,7 @@ def main():
         t.start()
 
     print("\n" + "=" * 62)
-    print("  🐠  NEON AQUARIUM — 本機測試伺服器已啟動")
+    print("  🐠  AQUARIUM — 本機測試伺服器已啟動")
     print("=" * 62)
     print(f"  💻 電腦打開魚缸：   http://localhost:{HTTP_PORT}")
     if HTTPS_ENABLED:

@@ -135,3 +135,16 @@ body.embedded .sensor-btn { display: none; }
 .pill.active { border-color: #ffd15c; background: rgba(255, 209, 92, 0.18); color: #fff3c4; }
 .pill.potion.active { border-color: #ff66e0; background: rgba(255, 88, 214, 0.26); color: #ffffff; }
 .tool-btn.active { border-color: #72ff8d; background: rgba(114, 255, 141, 0.2); color: #ffffff; box-shadow: 0 0 12px rgba(114, 255, 141, 0.28); }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lang-btn {
+  width: 70px;
+  text-align: center;
+  white-space: nowrap;
+  padding: 7px 8px;
+}
+body.embedded .lang-btn { display: none; }

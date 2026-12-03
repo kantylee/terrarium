@@ -2,6 +2,7 @@
 // 3 大養爬道具：🪲 3D 活餌蟲罐（傾斜倒蟲） / 💦 噴霧加濕器 / 🔦 移動暖燈與 UV 紫光燈
 
 import { BUG_TYPES, JAR_CONFIG } from '../shared/config.js';
+import { initI18n } from '../shared/i18n.js';
 import { TerrariumLink } from '../shared/link.js';
 import { MSG_TYPE, getOrCreateRoomCode, sanitizeRoomCode } from '../shared/protocol.js';
 import { BugJarPhysics } from './jar-physics.js';
@@ -124,7 +125,7 @@ mistBtn.addEventListener('pointerdown', () => {
   mistBtn.classList.add('pulse');
   setTimeout(() => mistBtn.classList.remove('pulse'), 180);
   if (navigator.vibrate) navigator.vibrate([15, 20, 15]);
-  showFeedback('💦 噴出霓虹水霧！濕度上升中');
+  showFeedback('💦 噴出微光水霧！濕度上升中');
 });
 
 // 🔦 移動暖燈 & UV 紫光切換
@@ -221,3 +222,5 @@ function loop(now) {
 }
 
 requestAnimationFrame(loop);
+
+initI18n();

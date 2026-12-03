@@ -1,6 +1,6 @@
-// 霓虹爬蟲生態箱 (Neon Terrarium) 共用設定檔
+// 爬蟲生態箱 (Terrarium) 共用設定檔
 
-export const NEON_PALETTE = {
+export const GLOW_PALETTE = {
   cyan:    { core: '#5efcff', glow: '#0b7e99' },
   magenta: { core: '#ff58d6', glow: '#8f1370' },
   amber:   { core: '#ffd15c', glow: '#995b08' },
@@ -23,14 +23,14 @@ export const MUTATIONS = {
     name: '翠玉蛻皮',
     badge: '🍯',
     speedBoost: 1.18,
-    palette: NEON_PALETTE.jade,
+    palette: GLOW_PALETTE.jade,
   },
   biolum: {
     id: 'biolum',
     name: '生物螢光',
     badge: '☢️',
     speedBoost: 1.24,
-    palette: NEON_PALETTE.uvGlow,
+    palette: GLOW_PALETTE.uvGlow,
   },
 };
 

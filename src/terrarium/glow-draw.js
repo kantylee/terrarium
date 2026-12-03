@@ -1,7 +1,7 @@
-// 雙層發光霓虹線稿繪圖工具
-// 設計思路對應 m5-aquarium 的 neon.h / line_art：先畫暗光暈外框，再疊亮核心線條
+// 雙層發光發光線稿繪圖工具
+// 設計思路對應 m5-aquarium 的 line_art：先畫暗光暈外框，再疊亮核心線條
 
-export function neonStroke(ctx, palette, drawPath, width = 1.8, alpha = 1.0) {
+export function glowStroke(ctx, palette, drawPath, width = 1.8, alpha = 1.0) {
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -29,20 +29,20 @@ export function neonStroke(ctx, palette, drawPath, width = 1.8, alpha = 1.0) {
   ctx.restore();
 }
 
-export function neonLine(ctx, palette, x1, y1, x2, y2, width = 1.6, alpha = 1.0) {
-  neonStroke(ctx, palette, (c) => {
+export function glowLine(ctx, palette, x1, y1, x2, y2, width = 1.6, alpha = 1.0) {
+  glowStroke(ctx, palette, (c) => {
     c.moveTo(x1, y1);
     c.lineTo(x2, y2);
   }, width, alpha);
 }
 
-export function neonCircle(ctx, palette, x, y, r, width = 1.6, alpha = 1.0) {
-  neonStroke(ctx, palette, (c) => {
+export function glowCircle(ctx, palette, x, y, r, width = 1.6, alpha = 1.0) {
+  glowStroke(ctx, palette, (c) => {
     c.arc(x, y, Math.max(0.5, r), 0, Math.PI * 2);
   }, width, alpha);
 }
 
-export function neonDot(ctx, palette, x, y, r = 2.2, alpha = 1.0) {
+export function glowDot(ctx, palette, x, y, r = 2.2, alpha = 1.0) {
   ctx.save();
   ctx.globalAlpha = alpha * 0.55;
   ctx.fillStyle = palette.glow;
@@ -61,9 +61,9 @@ export function neonDot(ctx, palette, x, y, r = 2.2, alpha = 1.0) {
   ctx.restore();
 }
 
-export function neonPoly(ctx, palette, pts, closed = true, width = 1.6, alpha = 1.0) {
+export function glowPoly(ctx, palette, pts, closed = true, width = 1.6, alpha = 1.0) {
   if (!pts || pts.length < 2) return;
-  neonStroke(ctx, palette, (c) => {
+  glowStroke(ctx, palette, (c) => {
     c.moveTo(pts[0][0], pts[0][1]);
     for (let i = 1; i < pts.length; i++) {
       c.lineTo(pts[i][0], pts[i][1]);

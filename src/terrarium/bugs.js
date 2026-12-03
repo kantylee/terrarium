@@ -6,7 +6,7 @@
 // - 輻射甲蟲 (rad_beetle)：高能生物螢光甲蟲，吃下觸發「生物螢光蛻變」
 
 import { BUG_TYPES, TERRARIUM_CONFIG } from '../shared/config.js';
-import { neonCircle, neonDot, neonStroke } from './neon-draw.js';
+import { glowCircle, glowDot, glowStroke } from './glow-draw.js';
 
 export class BugSystem {
   constructor() {
@@ -156,7 +156,7 @@ export class BugSystem {
       if (b.type.behavior === 'moth') {
         // 🦋 趨光夜蛾：雙翅振翼
         const flap = Math.sin(time * 22 + b.phase) * 5.5;
-        neonStroke(ctx, pal, (c) => {
+        glowStroke(ctx, pal, (c) => {
           c.moveTo(b.x, b.y);
           c.quadraticCurveTo(b.x - 7, b.y - 6 + flap, b.x - 9, b.y + 2 + flap * 0.5);
           c.lineTo(b.x, b.y + 2);
@@ -164,10 +164,10 @@ export class BugSystem {
           c.quadraticCurveTo(b.x + 7, b.y - 6 + flap, b.x + 9, b.y + 2 + flap * 0.5);
           c.lineTo(b.x, b.y + 2);
         }, 1.25, fade * 0.9);
-        neonDot(ctx, { core: '#ffffff', glow: pal.core }, b.x, b.y, 1.8, fade);
+        glowDot(ctx, { core: '#ffffff', glow: pal.core }, b.x, b.y, 1.8, fade);
       } else if (b.type.behavior === 'hop') {
         // 🦗 跳躍草蜢
-        neonStroke(ctx, pal, (c) => {
+        glowStroke(ctx, pal, (c) => {
           c.moveTo(b.x - d * 6, b.y);
           c.lineTo(b.x + d * 5, b.y - 1.5);
           c.moveTo(b.x - d * 1, b.y);
@@ -179,7 +179,7 @@ export class BugSystem {
       } else if (b.type.behavior === 'jelly') {
         // 🍯 琥珀蜜露：六角發光果凍滴
         const r = b.type.radius + Math.sin(time * 5 + b.phase) * 0.5;
-        neonStroke(ctx, pal, (c) => {
+        glowStroke(ctx, pal, (c) => {
           for (let k = 0; k < 6; k++) {
             const a = (Math.PI / 3) * k - Math.PI / 6;
             const px = b.x + Math.cos(a) * r;
@@ -189,10 +189,10 @@ export class BugSystem {
           }
           c.closePath();
         }, 1.3, fade * 0.95);
-        neonDot(ctx, pal, b.x, b.y - 1.5, 2.0, fade);
+        glowDot(ctx, pal, b.x, b.y - 1.5, 2.0, fade);
       } else {
         // 🪲 杜比亞蟑螂 / ☢️ 輻射甲蟲（帶橢圓背甲與雙觸鬚）
-        neonStroke(ctx, pal, (c) => {
+        glowStroke(ctx, pal, (c) => {
           c.ellipse(b.x, b.y - 1, 5.5, 2.8, 0, 0, Math.PI * 2);
           c.moveTo(b.x + d * 5, b.y - 1.5);
           c.lineTo(b.x + d * 9.5, b.y - 4.5);
@@ -201,14 +201,14 @@ export class BugSystem {
         }, 1.3, fade);
         if (b.type.isGene) {
           const pulse = 6.5 + Math.sin(time * 8 + b.phase) * 1.4;
-          neonCircle(ctx, pal, b.x, b.y - 1, pulse, 0.95, fade * 0.65);
+          glowCircle(ctx, pal, b.x, b.y - 1, pulse, 0.95, fade * 0.65);
         }
       }
     }
 
     for (const s of this.sparkles) {
       const a = Math.max(0, s.life / s.maxLife);
-      neonDot(ctx, s.palette, s.x, s.y, 1.7 * a + 0.6, a);
+      glowDot(ctx, s.palette, s.x, s.y, 1.7 * a + 0.6, a);
     }
   }
 }

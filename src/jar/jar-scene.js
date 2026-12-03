@@ -1,4 +1,4 @@
-// Three.js 3D 霓虹活餌昆蟲罐舞台（雨林毒液綠＋賽博霓虹光環＋UnrealBloom）
+// Three.js 3D 微光活餌昆蟲罐舞台（雨林毒液綠＋賽博流光光環＋UnrealBloom）
 
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -6,6 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { BUG_TYPES, JAR_CONFIG } from '../shared/config.js';
+import { translateText } from '../shared/i18n.js';
 
 export class BugJarScene {
   constructor(container) {
@@ -57,6 +58,7 @@ export class BugJarScene {
 
     this.resize();
     window.addEventListener('resize', () => this.resize());
+    window.addEventListener('i18n:change', () => this.redrawLabel());
   }
 
   _buildStage() {
@@ -114,9 +116,9 @@ export class BugJarScene {
     glassMesh.renderOrder = 3;
     this.jarGroup.add(glassMesh);
 
-    this.neonRingMat = new THREE.MeshBasicMaterial({ color: this.currentBug.hex });
+    this.glowRingMat = new THREE.MeshBasicMaterial({ color: this.currentBug.hex });
     for (const [r, y, tube] of [[0.51, 0.96, 0.022], [0.85, 0.54, 0.015], [0.82, -1.07, 0.022]]) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 12, 48), this.neonRingMat);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 12, 48), this.glowRingMat);
       ring.rotation.x = Math.PI / 2;
       ring.position.y = y;
       this.jarGroup.add(ring);
@@ -133,7 +135,7 @@ export class BugJarScene {
     lidCap.position.set(0.50, 0.06, 0);
     this.lidPivot.add(lidCap);
 
-    const lidRim = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.018, 10, 40), this.neonRingMat);
+    const lidRim = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.018, 10, 40), this.glowRingMat);
     lidRim.rotation.x = Math.PI / 2;
     lidRim.position.set(0.50, 0.12, 0);
     this.lidPivot.add(lidRim);
@@ -180,24 +182,24 @@ export class BugJarScene {
     c.textBaseline = 'middle';
     c.shadowColor = accent;
     c.shadowBlur = 16;
-    c.fillText(this.currentBug.shortName, w / 2, 92);
+    c.fillText(translateText(this.currentBug.shortName), w / 2, 92);
 
     c.shadowBlur = 8;
     c.fillStyle = '#e0ffef';
     c.font = '600 26px "PingFang TC", "Noto Sans TC", sans-serif';
-    c.fillText(this.labelStatus, w / 2, 162);
+    c.fillText(translateText(this.labelStatus), w / 2, 162);
 
     c.shadowBlur = 0;
     c.fillStyle = 'rgba(186, 250, 218, 0.85)';
     c.font = '500 22px "PingFang TC", "Noto Sans TC", sans-serif';
-    c.fillText(this.labelSub, w / 2, 204);
+    c.fillText(translateText(this.labelSub), w / 2, 204);
 
     this.labelTex.needsUpdate = true;
   }
 
   setBugType(bug) {
     this.currentBug = bug;
-    this.neonRingMat.color.setHex(bug.hex);
+    this.glowRingMat.color.setHex(bug.hex);
     this.bugMat.color.setHex(bug.hex);
     this.bugMat.emissive.setHex(bug.emissive);
     this.rimLight.color.setHex(bug.hex);
@@ -249,7 +251,7 @@ export class BugJarScene {
 
     if (this.currentBug.id === 'rad_beetle') {
       const hue = (timeSec * 0.22) % 1;
-      this.neonRingMat.color.setHSL(hue, 1.0, 0.62);
+      this.glowRingMat.color.setHSL(hue, 1.0, 0.62);
       this.bugMat.color.setHSL(hue, 1.0, 0.65);
       this.bugMat.emissive.setHSL((hue + 0.12) % 1, 1.0, 0.5);
       this.rimLight.color.setHSL(hue, 1.0, 0.6);

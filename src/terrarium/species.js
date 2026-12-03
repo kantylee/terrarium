@@ -1,9 +1,9 @@
-// 7 種原創霓虹線稿爬蟲定義與動態繪製
+// 7 種原創發光線稿爬蟲定義與動態繪製
 // 變色龍彈舌捕食、流光蛇 9 節 S 型蜿蜒吐信、豹紋守宮爬玻璃壁、鬆獅蜥炸鬍鬚、
 // 紅眼樹蛙跳躍鼓喉、星龜縮殼、帝王蠍 UV 紫光真實毒液青螢光！
 
-import { NEON_PALETTE } from '../shared/config.js';
-import { neonCircle, neonDot, neonLine, neonStroke } from './neon-draw.js';
+import { GLOW_PALETTE } from '../shared/config.js';
+import { glowCircle, glowDot, glowLine, glowStroke } from './glow-draw.js';
 
 export const REPTILE_SPECIES = [
   {
@@ -11,8 +11,8 @@ export const REPTILE_SPECIES = [
     name: '賽博變色龍',
     tag: '樹棲·彈舌',
     slots: 1,
-    palette: NEON_PALETTE.lime,
-    accent: NEON_PALETTE.cyan,
+    palette: GLOW_PALETTE.lime,
+    accent: GLOW_PALETTE.cyan,
     speed: 24,
     radius: 24,
     maxFull: 4,
@@ -20,11 +20,11 @@ export const REPTILE_SPECIES = [
   },
   {
     id: 'snake',
-    name: '流光霓虹蛇',
+    name: '流光青蛇',
     tag: '大型·蜿蜒',
     slots: 2,
-    palette: NEON_PALETTE.teal,
-    accent: NEON_PALETTE.crimson,
+    palette: GLOW_PALETTE.teal,
+    accent: GLOW_PALETTE.crimson,
     speed: 44,
     radius: 34,
     maxFull: 5,
@@ -32,11 +32,11 @@ export const REPTILE_SPECIES = [
   },
   {
     id: 'gecko',
-    name: '霓虹豹紋守宮',
+    name: '豹紋守宮',
     tag: '爬壁·微笑',
     slots: 1,
-    palette: NEON_PALETTE.amber,
-    accent: NEON_PALETTE.magenta,
+    palette: GLOW_PALETTE.amber,
+    accent: GLOW_PALETTE.magenta,
     speed: 38,
     radius: 20,
     maxFull: 4,
@@ -47,8 +47,8 @@ export const REPTILE_SPECIES = [
     name: '賽博鬆獅蜥',
     tag: '曬背·炸鬍',
     slots: 1,
-    palette: NEON_PALETTE.orange,
-    accent: NEON_PALETTE.gold,
+    palette: GLOW_PALETTE.orange,
+    accent: GLOW_PALETTE.gold,
     speed: 32,
     radius: 26,
     maxFull: 4,
@@ -59,8 +59,8 @@ export const REPTILE_SPECIES = [
     name: '螢光紅眼樹蛙',
     tag: '喜濕·彈跳',
     slots: 1,
-    palette: NEON_PALETTE.lime,
-    accent: NEON_PALETTE.crimson,
+    palette: GLOW_PALETTE.lime,
+    accent: GLOW_PALETTE.crimson,
     speed: 36,
     radius: 17,
     maxFull: 3,
@@ -68,11 +68,11 @@ export const REPTILE_SPECIES = [
   },
   {
     id: 'tortoise',
-    name: '霓虹星龜',
+    name: '星紋陸龜',
     tag: '慢活·縮殼',
     slots: 1,
-    palette: NEON_PALETTE.gold,
-    accent: NEON_PALETTE.amber,
+    palette: GLOW_PALETTE.gold,
+    accent: GLOW_PALETTE.amber,
     speed: 17,
     radius: 22,
     maxFull: 4,
@@ -83,8 +83,8 @@ export const REPTILE_SPECIES = [
     name: '賽博帝王蠍',
     tag: 'UV發螢光',
     slots: 1,
-    palette: NEON_PALETTE.violet,
-    accent: NEON_PALETTE.magenta,
+    palette: GLOW_PALETTE.violet,
+    accent: GLOW_PALETTE.magenta,
     speed: 30,
     radius: 22,
     maxFull: 3,
@@ -99,8 +99,8 @@ function resolvePalette(entity, time, uvLit) {
   if (base.id === 'scorpion' && uvLit) {
     return {
       ...base,
-      palette: NEON_PALETTE.uvGlow,
-      accent: NEON_PALETTE.cyan,
+      palette: GLOW_PALETTE.uvGlow,
+      accent: GLOW_PALETTE.cyan,
     };
   }
 
@@ -126,7 +126,7 @@ function resolvePalette(entity, time, uvLit) {
   }
 
   if (entity.mutation === 'jade') {
-    return { ...base, accent: NEON_PALETTE.jade };
+    return { ...base, accent: GLOW_PALETTE.jade };
   }
   return base;
 }
@@ -139,10 +139,10 @@ export function drawReptile(ctx, entity, time, habitat) {
 
   // 蛻變微光尾跡
   if (entity.trail && entity.trail.length > 0) {
-    const tPal = mutation === 'biolum' ? spec.palette : NEON_PALETTE.jade;
+    const tPal = mutation === 'biolum' ? spec.palette : GLOW_PALETTE.jade;
     for (const pt of entity.trail) {
       const a = Math.max(0, pt.life / pt.maxLife) * 0.6;
-      neonDot(ctx, tPal, pt.x, pt.y, (1.1 + a * 1.4) * scale, a);
+      glowDot(ctx, tPal, pt.x, pt.y, (1.1 + a * 1.4) * scale, a);
     }
   }
 
@@ -154,8 +154,8 @@ export function drawReptile(ctx, entity, time, habitat) {
     const sy = y - (spec.id === 'chameleon' ? 10 : 4) * scale;
     const ex = sx + (t.tx - sx) * ext;
     const ey = sy + (t.ty - sy) * ext;
-    neonLine(ctx, NEON_PALETTE.magenta, sx, sy, ex, ey, 2.0, 0.95);
-    neonDot(ctx, NEON_PALETTE.crimson, ex, ey, 3.0, 1.0);
+    glowLine(ctx, GLOW_PALETTE.magenta, sx, sy, ex, ey, 2.0, 0.95);
+    glowDot(ctx, GLOW_PALETTE.crimson, ex, ey, 3.0, 1.0);
   }
 
   ctx.save();
@@ -188,18 +188,18 @@ export function drawReptile(ctx, entity, time, habitat) {
     const r = spec.radius * 0.9;
     for (let k = 0; k < 3; k++) {
       const a = time * 2.4 + phase + (Math.PI * 2 * k) / 3;
-      neonDot(ctx, NEON_PALETTE.jade, Math.cos(a) * r, Math.sin(a) * r * 0.55 - 4, 1.5, 0.85);
+      glowDot(ctx, GLOW_PALETTE.jade, Math.cos(a) * r, Math.sin(a) * r * 0.55 - 4, 1.5, 0.85);
     }
   } else if (mutation === 'biolum') {
     const a1 = time * 4.2 + phase;
     const r = spec.radius * 0.95;
-    neonDot(ctx, spec.palette, Math.cos(a1) * r, Math.sin(a1) * r * 0.65, 1.8, 0.92);
-    neonDot(ctx, spec.accent, Math.cos(a1 + Math.PI) * r, Math.sin(a1 + Math.PI) * r * 0.65, 1.8, 0.92);
+    glowDot(ctx, spec.palette, Math.cos(a1) * r, Math.sin(a1) * r * 0.65, 1.8, 0.92);
+    glowDot(ctx, spec.accent, Math.cos(a1 + Math.PI) * r, Math.sin(a1 + Math.PI) * r * 0.65, 1.8, 0.92);
   }
 
   if (entity.happyTimer > 0) {
     const a = Math.min(1, entity.happyTimer);
-    neonDot(ctx, NEON_PALETTE.white, 0, -spec.radius - 10 - (1.2 - entity.happyTimer) * 12, 2.0, a);
+    glowDot(ctx, GLOW_PALETTE.white, 0, -spec.radius - 10 - (1.2 - entity.happyTimer) * 12, 2.0, a);
   }
 
   ctx.restore();
@@ -210,7 +210,7 @@ export function drawReptile(ctx, entity, time, habitat) {
 function drawChameleon(ctx, s, e, time) {
   const walk = Math.abs(e.vx || 0) > 1 ? Math.sin(time * 7 + e.phase) * 3.5 : 0;
   // 拱背身體 + 頭冠（Casque）
-  neonStroke(ctx, s.palette, (c) => {
+  glowStroke(ctx, s.palette, (c) => {
     c.moveTo(19, -8);     // 吻尖
     c.lineTo(13, -21);    // 高聳頭冠
     c.lineTo(5, -16);
@@ -221,26 +221,26 @@ function drawChameleon(ctx, s, e, time) {
   }, 1.75);
 
   // 招牌捲捲螺旋尾
-  neonStroke(ctx, s.palette, (c) => {
+  glowStroke(ctx, s.palette, (c) => {
     c.moveTo(-17, -4);
     c.bezierCurveTo(-30, -2, -31, 13, -21, 13);
     c.bezierCurveTo(-15, 13, -15, 6, -21, 6);
   }, 1.5);
 
   // 抓枝雙腳（鉗狀爪）
-  neonStroke(ctx, s.accent, (c) => {
+  glowStroke(ctx, s.accent, (c) => {
     c.moveTo(7, -1); c.lineTo(9 + walk, 9);
     c.moveTo(-8, 0); c.lineTo(-10 - walk, 9);
   }, 1.45);
 
-  // 霓虹肋條斑紋
-  neonLine(ctx, s.accent, 0, -17, -1, -4, 1.1, 0.78);
-  neonLine(ctx, s.accent, -7, -16, -8, -4, 1.1, 0.78);
+  // 流光肋條斑紋
+  glowLine(ctx, s.accent, 0, -17, -1, -4, 1.1, 0.78);
+  glowLine(ctx, s.accent, -7, -16, -8, -4, 1.1, 0.78);
 
   // 獨立轉動圓錐大眼
   const lookAng = e.eyeAngle ?? (Math.sin(time * 1.9 + e.phase) * 1.4);
-  neonCircle(ctx, s.accent, 11, -11, 3.6, 1.25);
-  neonDot(ctx, NEON_PALETTE.white, 11 + Math.cos(lookAng) * 1.4, -11 + Math.sin(lookAng) * 1.4, 1.25);
+  glowCircle(ctx, s.accent, 11, -11, 3.6, 1.25);
+  glowDot(ctx, GLOW_PALETTE.white, 11 + Math.cos(lookAng) * 1.4, -11 + Math.sin(lookAng) * 1.4, 1.25);
 }
 
 function drawSnake(ctx, s, e, time) {
@@ -256,7 +256,7 @@ function drawSnake(ctx, s, e, time) {
 
   // 蛇身外輪廓（吃飽中段微微鼓起）
   const bulge = (e.belly || 0) * 3.2;
-  neonStroke(ctx, s.palette, (c) => {
+  glowStroke(ctx, s.palette, (c) => {
     c.moveTo(pts[0][0] + 6, pts[0][1]);
     for (let i = 0; i <= segs; i++) {
       const midBulge = i === 3 ? bulge : 0;
@@ -271,8 +271,8 @@ function drawSnake(ctx, s, e, time) {
     c.closePath();
   }, 1.65);
 
-  // 背部菱形霓虹花紋
-  neonStroke(ctx, s.accent, (c) => {
+  // 背部菱形流光花紋
+  glowStroke(ctx, s.accent, (c) => {
     for (let i = 1; i < segs - 1; i += 2) {
       const [px, py] = pts[i];
       c.moveTo(px + 3, py);
@@ -287,7 +287,7 @@ function drawSnake(ctx, s, e, time) {
   const [hx, hy] = pts[0];
   if (Math.sin(time * 2.4 + e.phase) > 0.55) {
     const tLen = 9 + Math.sin(time * 22) * 2;
-    neonStroke(ctx, NEON_PALETTE.crimson, (c) => {
+    glowStroke(ctx, GLOW_PALETTE.crimson, (c) => {
       c.moveTo(hx + 6, hy);
       c.lineTo(hx + 6 + tLen, hy);
       c.lineTo(hx + 6 + tLen + 4, hy - 3);
@@ -296,7 +296,7 @@ function drawSnake(ctx, s, e, time) {
     }, 1.15, 0.95);
   }
 
-  neonDot(ctx, NEON_PALETTE.gold, hx + 2, hy - 2, 1.7);
+  glowDot(ctx, GLOW_PALETTE.gold, hx + 2, hy - 2, 1.7);
 }
 
 function drawGecko(ctx, s, e, time) {
@@ -306,7 +306,7 @@ function drawGecko(ctx, s, e, time) {
   const tailFat = 4.2 + (e.belly || 0) * 3.0;
 
   // 頭部＋身體
-  neonStroke(ctx, s.palette, (c) => {
+  glowStroke(ctx, s.palette, (c) => {
     c.moveTo(20, 0);
     c.quadraticCurveTo(15, -7, 8, -5);
     c.quadraticCurveTo(-2, -7.5, -10, -4.5);
@@ -317,21 +317,21 @@ function drawGecko(ctx, s, e, time) {
   }, 1.65);
 
   // 四隻張開的爬壁小爪
-  neonStroke(ctx, s.palette, (c) => {
+  glowStroke(ctx, s.palette, (c) => {
     c.moveTo(6, -5);  c.lineTo(10 + step, -13);
     c.moveTo(6, 5);   c.lineTo(10 - step, 13);
     c.moveTo(-7, -4); c.lineTo(-10 - step, -12);
     c.moveTo(-7, 4);  c.lineTo(-10 + step, 12);
   }, 1.35);
 
-  // 霓虹豹紋圓點
-  neonDot(ctx, s.accent, 2, -2, 1.4, 0.9);
-  neonDot(ctx, s.accent, -4, 2, 1.5, 0.9);
-  neonDot(ctx, s.accent, -16, wag * 0.3, 1.6, 0.9);
+  // 流光豹紋圓點
+  glowDot(ctx, s.accent, 2, -2, 1.4, 0.9);
+  glowDot(ctx, s.accent, -4, 2, 1.5, 0.9);
+  glowDot(ctx, s.accent, -16, wag * 0.3, 1.6, 0.9);
 
   // 呆萌大雙眼
-  neonDot(ctx, NEON_PALETTE.white, 14, -3.5, 1.7);
-  neonDot(ctx, NEON_PALETTE.white, 14, 3.5, 1.7);
+  glowDot(ctx, GLOW_PALETTE.white, 14, -3.5, 1.7);
+  glowDot(ctx, GLOW_PALETTE.white, 14, 3.5, 1.7);
 }
 
 function drawBeardedDragon(ctx, s, e, time) {
@@ -340,7 +340,7 @@ function drawBeardedDragon(ctx, s, e, time) {
   const bob = puff > 0.1 ? Math.sin(time * 16) * 3.5 * puff : 0;
 
   // 寬扁曬背身軀＋長尖尾
-  neonStroke(ctx, s.palette, (c) => {
+  glowStroke(ctx, s.palette, (c) => {
     c.moveTo(24, -7 + bob);
     c.lineTo(12, -13 + bob);
     c.quadraticCurveTo(-2, -12, -16, -6);
@@ -351,10 +351,10 @@ function drawBeardedDragon(ctx, s, e, time) {
     c.closePath();
   }, 1.75);
 
-  // 下巴霓虹棘刺鬍鬚（受驚時大面積炸開成洋紅/亮金棘刺！）
+  // 下巴流光棘刺鬍鬚（受驚時大面積炸開成洋紅/亮金棘刺！）
   const beardLen = 4 + puff * 10;
-  const beardPal = puff > 0.15 ? NEON_PALETTE.crimson : s.accent;
-  neonStroke(ctx, beardPal, (c) => {
+  const beardPal = puff > 0.15 ? GLOW_PALETTE.crimson : s.accent;
+  glowStroke(ctx, beardPal, (c) => {
     for (let i = 0; i < 5; i++) {
       const bx = 11 + i * 2.6;
       const by = 1 + bob * 0.7;
@@ -364,7 +364,7 @@ function drawBeardedDragon(ctx, s, e, time) {
   }, 1.35, 0.95);
 
   // 背棘鋸齒線
-  neonStroke(ctx, s.accent, (c) => {
+  glowStroke(ctx, s.accent, (c) => {
     for (let x = 8; x >= -14; x -= 5.5) {
       c.moveTo(x, -11);
       c.lineTo(x - 2, -15);
@@ -373,12 +373,12 @@ function drawBeardedDragon(ctx, s, e, time) {
   }, 1.0, 0.82);
 
   // 強壯四肢
-  neonStroke(ctx, s.palette, (c) => {
+  glowStroke(ctx, s.palette, (c) => {
     c.moveTo(9, 2);  c.lineTo(13 + walk, 10);
     c.moveTo(-9, 2); c.lineTo(-12 - walk, 10);
   }, 1.45);
 
-  neonDot(ctx, NEON_PALETTE.white, 17, -7 + bob, 1.9);
+  glowDot(ctx, GLOW_PALETTE.white, 17, -7 + bob, 1.9);
 }
 
 function drawTreeFrog(ctx, s, e, time) {
@@ -386,17 +386,17 @@ function drawTreeFrog(ctx, s, e, time) {
   const croak = e.croakTimer > 0 ? Math.sin(time * 24) * 2.5 + 3.5 : 0;
 
   // 圓潤蛙身
-  neonStroke(ctx, s.palette, (c) => {
+  glowStroke(ctx, s.palette, (c) => {
     c.ellipse(0, -6, 12, 8, -0.18, 0, Math.PI * 2);
   }, 1.7);
 
   // 喉囊鼓起鳴叫！
   if (croak > 0.5) {
-    neonCircle(ctx, NEON_PALETTE.amber, 10, -2, croak + 2, 1.25, 0.95);
+    glowCircle(ctx, GLOW_PALETTE.amber, 10, -2, croak + 2, 1.25, 0.95);
   }
 
   // 後彈跳腿（起跳時伸展，落地時摺疊）
-  neonStroke(ctx, s.palette, (c) => {
+  glowStroke(ctx, s.palette, (c) => {
     if (airborne) {
       c.moveTo(-8, -3); c.lineTo(-20, 6); c.lineTo(-26, 3);
       c.moveTo(7, -2);  c.lineTo(14, 5);
@@ -406,9 +406,9 @@ function drawTreeFrog(ctx, s, e, time) {
     }
   }, 1.45);
 
-  // 招牌霓虹紅大眼
-  neonCircle(ctx, s.accent, 8, -11, 3.2, 1.4);
-  neonDot(ctx, NEON_PALETTE.white, 9, -11, 1.1);
+  // 招牌流光紅大眼
+  glowCircle(ctx, s.accent, 8, -11, 3.2, 1.4);
+  glowDot(ctx, GLOW_PALETTE.white, 9, -11, 1.1);
 }
 
 function drawTortoise(ctx, s, e, time) {
@@ -416,13 +416,13 @@ function drawTortoise(ctx, s, e, time) {
   const walk = !tucked && Math.abs(e.vx || 0) > 1 ? Math.sin(time * 7 + e.phase) * 2.5 : 0;
 
   // 拱頂龜殼
-  neonStroke(ctx, s.palette, (c) => {
+  glowStroke(ctx, s.palette, (c) => {
     c.ellipse(0, -4, 18, 13, 0, Math.PI, 0);
     c.lineTo(-18, -4);
   }, 1.85);
 
   // 招牌星龜放射星紋！
-  neonStroke(ctx, s.accent, (c) => {
+  glowStroke(ctx, s.accent, (c) => {
     c.moveTo(-9, -11); c.lineTo(0, -15); c.lineTo(9, -11);
     c.moveTo(-4, -14); c.lineTo(-6, -4);
     c.moveTo(4, -14);  c.lineTo(6, -4);
@@ -431,7 +431,7 @@ function drawTortoise(ctx, s, e, time) {
 
   // 未縮殼時伸出呆萌小頭與粗腿
   if (!tucked) {
-    neonStroke(ctx, NEON_PALETTE.lime, (c) => {
+    glowStroke(ctx, GLOW_PALETTE.lime, (c) => {
       c.moveTo(16, -6);
       c.quadraticCurveTo(25, -10, 26, -5);
       c.quadraticCurveTo(25, -1, 16, -3);
@@ -439,7 +439,7 @@ function drawTortoise(ctx, s, e, time) {
       c.moveTo(10, -4); c.lineTo(11 + walk, 4);
       c.moveTo(-10, -4); c.lineTo(-11 - walk, 4);
     }, 1.5);
-    neonDot(ctx, NEON_PALETTE.white, 22, -6.5, 1.6);
+    glowDot(ctx, GLOW_PALETTE.white, 22, -6.5, 1.6);
   }
 }
 
@@ -448,20 +448,20 @@ function drawScorpion(ctx, s, e, time, uvLit) {
   const tailBob = Math.sin(time * 3.8 + e.phase) * 2.5;
 
   // 節狀身體
-  neonStroke(ctx, s.palette, (c) => {
+  glowStroke(ctx, s.palette, (c) => {
     c.ellipse(0, -4, 13, 5.5, 0, 0, Math.PI * 2);
   }, uvLit ? 2.1 : 1.7);
 
   // 高高捲起向前拱的毒尾＋毒針
-  neonStroke(ctx, s.palette, (c) => {
+  glowStroke(ctx, s.palette, (c) => {
     c.moveTo(-12, -5);
     c.bezierCurveTo(-24, -10, -22, -26, -6, -24 + tailBob);
     c.lineTo(1, -20 + tailBob); // 尖銳毒針
   }, uvLit ? 2.0 : 1.6);
-  neonDot(ctx, uvLit ? NEON_PALETTE.white : NEON_PALETTE.crimson, 2, -19.5 + tailBob, 1.8);
+  glowDot(ctx, uvLit ? GLOW_PALETTE.white : GLOW_PALETTE.crimson, 2, -19.5 + tailBob, 1.8);
 
   // 威武前雙大螯
-  neonStroke(ctx, s.accent, (c) => {
+  glowStroke(ctx, s.accent, (c) => {
     c.moveTo(11, -5);
     c.lineTo(19, -9);
     c.lineTo(25, -13);
@@ -470,7 +470,7 @@ function drawScorpion(ctx, s, e, time, uvLit) {
   }, uvLit ? 2.0 : 1.55);
 
   // 4 對步足
-  neonStroke(ctx, s.palette, (c) => {
+  glowStroke(ctx, s.palette, (c) => {
     for (let k = -1; k <= 2; k++) {
       const bx = k * 5;
       const lift = (k % 2 === 0 ? walk : -walk);
@@ -479,5 +479,5 @@ function drawScorpion(ctx, s, e, time, uvLit) {
     }
   }, 1.15, 0.9);
 
-  neonDot(ctx, uvLit ? NEON_PALETTE.white : NEON_PALETTE.amber, 10, -6, 1.5);
+  glowDot(ctx, uvLit ? GLOW_PALETTE.white : GLOW_PALETTE.amber, 10, -6, 1.5);
 }

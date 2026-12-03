@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>霓虹爬蟲生態箱 · Neon Terrarium</title>
+  <title>爬蟲生態箱 · Terrarium</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23030c08'/%3E%3Cpath d='M48 28c-6-10-20-10-26 2-5 10-12 6-10 14 2 6 10 4 8-2' fill='none' stroke='%2372ff8d' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='40' cy='25' r='3' fill='%23ffd15c'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles/terrarium.css" />
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
@@ -13,7 +13,7 @@
     <!-- 頂部極簡狀態列 -->
     <header class="hud-top">
       <div class="brand">
-        <span class="brand-title">NEON TERRARIUM</span>
+        <span class="brand-title">TERRARIUM</span>
         <button id="room-pill" class="room-pill" title="點擊複製手機道具箱連結">房號 ----</button>
         <span id="env-badge" class="env-badge">🌡️ 28.5°C · 💧 62%</span>
         <span class="conn-badge">
@@ -26,6 +26,7 @@
         <button class="chip active" data-view-mode="full">全景爬蟲箱</button>
         <button class="chip" data-view-mode="m5">M5 CoreS3 (320×240)</button>
         <button class="chip" data-view-mode="holo">分光稜鏡鏡像</button>
+        <button id="btn-lang" class="chip lang-btn" data-no-i18n="1" title="Switch Language">🌐 EN</button>
       </div>
     </header>
 
@@ -72,7 +73,7 @@
 
     <div class="preset-row">
       <button class="preset-chip" data-preset="rainforest">🌴 雨林奇觀</button>
-      <button class="preset-chip" data-preset="desert">🏜️ 霓虹荒漠</button>
+      <button class="preset-chip" data-preset="desert">🏜️ 星光荒漠</button>
       <button class="preset-chip" data-preset="chameleon">🦎 變色龍軍團</button>
       <button class="preset-chip" data-preset="uv_night">🔮 UV 暗夜蠍派對</button>
     </div>

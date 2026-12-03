@@ -1,11 +1,11 @@
 // 爬蟲箱立體棲地場景：
-// - 雙主題：🌴 賽博雨林 (rainforest) 與 🏜️ 霓虹荒漠 (desert)
+// - 雙主題：🌴 賽博雨林 (rainforest) 與 🏜️ 星光荒漠 (desert)
 // - 可攀爬樹枝曲線（變色龍沿著樹枝漫步！）、曬背石、石窟山洞、水盆、發光蕨類／仙人掌
 // - 可移動 ☀️ UVB 暖燈 / 🔮 UV 紫光燈光錐（照到帝王蠍會觸發真實世界 UV 螢光！）
-// - 💦 噴霧細雨、玻璃水珠、溫濕度模擬、🧬 霓虹蛻皮殘殼
+// - 💦 噴霧細雨、玻璃水珠、溫濕度模擬、🧬 微光蛻皮殘殼
 
-import { NEON_PALETTE, TERRARIUM_CONFIG } from '../shared/config.js';
-import { neonCircle, neonDot, neonLine, neonStroke } from './neon-draw.js';
+import { GLOW_PALETTE, TERRARIUM_CONFIG } from '../shared/config.js';
+import { glowCircle, glowDot, glowLine, glowStroke } from './glow-draw.js';
 
 export class Habitat {
   constructor() {
@@ -133,12 +133,12 @@ export class Habitat {
 
     // 植物群
     this.ferns = [
-      { x: w * 0.10, fronds: 5, scale: 1.05, pal: NEON_PALETTE.lime },
-      { x: w * 0.43, fronds: 4, scale: 0.82, pal: NEON_PALETTE.teal },
-      { x: w * 0.89, fronds: 5, scale: 1.0,  pal: NEON_PALETTE.lime },
+      { x: w * 0.10, fronds: 5, scale: 1.05, pal: GLOW_PALETTE.lime },
+      { x: w * 0.43, fronds: 4, scale: 0.82, pal: GLOW_PALETTE.teal },
+      { x: w * 0.89, fronds: 5, scale: 1.0,  pal: GLOW_PALETTE.lime },
     ];
     if (w >= 780) {
-      this.ferns.push({ x: w * 0.65, fronds: 4, scale: 0.9, pal: NEON_PALETTE.teal });
+      this.ferns.push({ x: w * 0.65, fronds: 4, scale: 0.9, pal: GLOW_PALETTE.teal });
     }
 
     this.cacti = [
@@ -172,11 +172,11 @@ export class Habitat {
     };
   }
 
-  addDropBeam(x, color = NEON_PALETTE.amber.core) {
+  addDropBeam(x, color = GLOW_PALETTE.amber.core) {
     this.dropBeams.push({ x, color, life: 0.65, maxLife: 0.65 });
   }
 
-  addShockwave(x, y, strength = 1.0, palette = NEON_PALETTE.white) {
+  addShockwave(x, y, strength = 1.0, palette = GLOW_PALETTE.white) {
     this.shockwaves.push({
       x, y,
       radius: 6,
@@ -315,16 +315,16 @@ export class Habitat {
     }
 
     // 頂部爬蟲箱通風網框與發光燈具
-    neonLine(ctx, NEON_PALETTE.cyan, 12, TERRARIUM_CONFIG.roofY, w - 12, TERRARIUM_CONFIG.roofY, 1.1, 0.45);
-    const lampPal = isUv ? NEON_PALETTE.uv : NEON_PALETTE.amber;
-    neonStroke(ctx, lampPal, (c) => {
+    glowLine(ctx, GLOW_PALETTE.cyan, 12, TERRARIUM_CONFIG.roofY, w - 12, TERRARIUM_CONFIG.roofY, 1.1, 0.45);
+    const lampPal = isUv ? GLOW_PALETTE.uv : GLOW_PALETTE.amber;
+    glowStroke(ctx, lampPal, (c) => {
       c.roundRect(this.lamp.x - 42, TERRARIUM_CONFIG.roofY - 12, 84, 14, 5);
     }, 1.7, 0.95);
-    neonLine(ctx, lampPal, this.lamp.x - 32, TERRARIUM_CONFIG.roofY + 2, this.lamp.x + 32, TERRARIUM_CONFIG.roofY + 2, 2.2, 0.95);
+    glowLine(ctx, lampPal, this.lamp.x - 32, TERRARIUM_CONFIG.roofY + 2, this.lamp.x + 32, TERRARIUM_CONFIG.roofY + 2, 2.2, 0.95);
 
-    // 2. 背景植物（雨林龜背竹／蕨類 或 荒漠霓虹仙人掌）
+    // 2. 背景植物（雨林龜背竹／蕨類 或 荒漠流光仙人掌）
     if (this.theme === 'rainforest') {
-      const plantPal = isUv ? NEON_PALETTE.uvGlow : NEON_PALETTE.lime;
+      const plantPal = isUv ? GLOW_PALETTE.uvGlow : GLOW_PALETTE.lime;
       for (const f of this.ferns) {
         const gy = this.getGroundY(f.x) + 2;
         for (let i = 0; i < f.fronds; i++) {
@@ -334,12 +334,12 @@ export class Habitat {
           const tx = f.x + Math.cos(angle) * len + sway;
           const ty = gy + Math.sin(angle) * len;
           const pal = isUv ? plantPal : f.pal;
-          neonStroke(ctx, pal, (c) => {
+          glowStroke(ctx, pal, (c) => {
             c.moveTo(f.x, gy);
             c.quadraticCurveTo(f.x + Math.cos(angle) * len * 0.5, gy + Math.sin(angle) * len * 0.6 - 8, tx, ty);
           }, 1.35, 0.72);
           // 葉瓣小線
-          neonStroke(ctx, pal, (c) => {
+          glowStroke(ctx, pal, (c) => {
             const mx = (f.x + tx) * 0.5;
             const my = (gy + ty) * 0.5;
             c.moveTo(mx, my); c.lineTo(mx - 8, my - 7);
@@ -348,10 +348,10 @@ export class Habitat {
         }
       }
     } else {
-      const cactusPal = isUv ? NEON_PALETTE.uvGlow : NEON_PALETTE.lime;
+      const cactusPal = isUv ? GLOW_PALETTE.uvGlow : GLOW_PALETTE.lime;
       for (const ca of this.cacti) {
         const gy = this.getGroundY(ca.x) + 2;
-        neonStroke(ctx, cactusPal, (c) => {
+        glowStroke(ctx, cactusPal, (c) => {
           c.roundRect(ca.x - 9, gy - ca.h, 18, ca.h, 9);
           if (ca.arms) {
             c.moveTo(ca.x - 9, gy - ca.h * 0.52);
@@ -364,42 +364,42 @@ export class Habitat {
     }
 
     // 4. 兩條發光可攀爬枯木樹枝（變色龍專用通道！）
-    const branchPal = this.theme === 'rainforest' ? NEON_PALETTE.amber : NEON_PALETTE.orange;
+    const branchPal = this.theme === 'rainforest' ? GLOW_PALETTE.amber : GLOW_PALETTE.orange;
     for (const b of this.branches) {
-      neonStroke(ctx, branchPal, (c) => {
+      glowStroke(ctx, branchPal, (c) => {
         c.moveTo(b.x0, b.y0);
         c.quadraticCurveTo(b.cx, b.cy, b.x1, b.y1);
       }, 2.4, 0.82);
       // 樹枝細分岔
       const mid = { x: (b.x0 + 2 * b.cx + b.x1) * 0.25, y: (b.y0 + 2 * b.cy + b.y1) * 0.25 };
-      neonStroke(ctx, branchPal, (c) => {
+      glowStroke(ctx, branchPal, (c) => {
         c.moveTo(mid.x, mid.y);
         c.quadraticCurveTo(mid.x + 18, mid.y - 16, mid.x + 34, mid.y - 26);
       }, 1.25, 0.62);
     }
 
     // 5. 曬背岩石（左側）與石窟山洞（右側）
-    const rockPal = this.theme === 'desert' ? NEON_PALETTE.orange : NEON_PALETTE.teal;
-    neonStroke(ctx, rockPal, (c) => {
+    const rockPal = this.theme === 'desert' ? GLOW_PALETTE.orange : GLOW_PALETTE.teal;
+    glowStroke(ctx, rockPal, (c) => {
       c.ellipse(this.rock.x, this.rock.y + 4, this.rock.rx, this.rock.ry, 0, Math.PI, 0);
       c.lineTo(this.rock.x - this.rock.rx, this.rock.y + 4);
     }, 1.5, 0.75);
 
-    neonStroke(ctx, NEON_PALETTE.violet, (c) => {
+    glowStroke(ctx, GLOW_PALETTE.violet, (c) => {
       c.ellipse(this.cave.x, this.cave.y + 4, this.cave.rx, this.cave.ry, 0, Math.PI, 0);
       c.ellipse(this.cave.x - 4, this.cave.y + 4, this.cave.rx * 0.48, this.cave.ry * 0.56, 0, Math.PI, 0);
     }, 1.45, 0.75);
 
     // 淺水盆（雨林模式顯示水波）
     if (this.theme === 'rainforest') {
-      neonStroke(ctx, NEON_PALETTE.cyan, (c) => {
+      glowStroke(ctx, GLOW_PALETTE.cyan, (c) => {
         c.ellipse(this.pond.x, this.pond.y + 2, this.pond.rx, 8, 0, 0, Math.PI * 2);
       }, 1.4, 0.8);
     }
 
     // 6. 地面線條（紅土／苔蘚）
-    const groundPal = this.theme === 'desert' ? NEON_PALETTE.orange : NEON_PALETTE.amber;
-    neonStroke(ctx, groundPal, (c) => {
+    const groundPal = this.theme === 'desert' ? GLOW_PALETTE.orange : GLOW_PALETTE.amber;
+    glowStroke(ctx, groundPal, (c) => {
       c.moveTo(0, this.getGroundY(0));
       for (let x = 8; x <= w; x += 8) c.lineTo(x, this.getGroundY(x));
     }, 1.65, 0.86);
@@ -407,16 +407,16 @@ export class Habitat {
     // 7. 蛻皮殘殼殘影（半透明慢慢消散）
     for (const sh of this.shedShells) {
       const a = Math.max(0, sh.life / sh.maxLife) * 0.65;
-      neonStroke(ctx, sh.palette || NEON_PALETTE.white, (c) => {
+      glowStroke(ctx, sh.palette || GLOW_PALETTE.white, (c) => {
         c.ellipse(sh.x, sh.y, sh.radius * 0.85, sh.radius * 0.42, 0, 0, Math.PI * 2);
       }, 1.1, a);
     }
 
     // 飄浮微光孢子 / UV 螢光微塵
-    const sporePal = isUv ? NEON_PALETTE.uvGlow : (this.theme === 'rainforest' ? NEON_PALETTE.lime : NEON_PALETTE.amber);
+    const sporePal = isUv ? GLOW_PALETTE.uvGlow : (this.theme === 'rainforest' ? GLOW_PALETTE.lime : GLOW_PALETTE.amber);
     for (const sp of this.ambientSpores) {
       const glow = 0.35 + Math.sin(time * 2.5 + sp.phase) * 0.25;
-      neonDot(ctx, sporePal, sp.x, sp.y, sp.r, glow);
+      glowDot(ctx, sporePal, sp.x, sp.y, sp.r, glow);
     }
   }
 
@@ -424,7 +424,7 @@ export class Habitat {
     // 隔空投餵活餌光門
     for (const bm of this.dropBeams) {
       const a = Math.max(0, bm.life / bm.maxLife);
-      const pal = { core: bm.color, glow: NEON_PALETTE.cyan.glow };
+      const pal = { core: bm.color, glow: GLOW_PALETTE.cyan.glow };
       ctx.save();
       const grad = ctx.createLinearGradient(bm.x, TERRARIUM_CONFIG.roofY, bm.x, TERRARIUM_CONFIG.roofY + 95);
       grad.addColorStop(0, bm.color);
@@ -433,28 +433,28 @@ export class Habitat {
       ctx.fillStyle = grad;
       ctx.fillRect(bm.x - 16, TERRARIUM_CONFIG.roofY, 32, 95);
       ctx.restore();
-      neonStroke(ctx, pal, (c) => {
+      glowStroke(ctx, pal, (c) => {
         c.ellipse(bm.x, TERRARIUM_CONFIG.roofY + 3, 20 * (1.2 - a * 0.3), 4.5, 0, 0, Math.PI * 2);
       }, 1.25, a * 0.85);
     }
 
     // 噴霧細雨
     for (const m of this.mistDrops) {
-      neonLine(ctx, NEON_PALETTE.cyan, m.x, m.y, m.x - m.vx * 0.03, m.y - 8, 1.0, 0.72);
+      glowLine(ctx, GLOW_PALETTE.cyan, m.x, m.y, m.x - m.vx * 0.03, m.y - 8, 1.0, 0.72);
     }
 
     // 玻璃水珠
     for (const d of this.glassDrops) {
       const a = Math.min(0.7, (d.life / d.maxLife) * 0.9);
-      neonCircle(ctx, NEON_PALETTE.cyan, d.x, d.y, d.r, 0.95, a);
+      glowCircle(ctx, GLOW_PALETTE.cyan, d.x, d.y, d.r, 0.95, a);
     }
 
     // 蛻皮進化 / 孵化擴散光環
     for (const s of this.shockwaves) {
-      const pal = s.palette || NEON_PALETTE.white;
-      neonCircle(ctx, pal, s.x, s.y, s.radius, 1.5, s.alpha * 0.85);
+      const pal = s.palette || GLOW_PALETTE.white;
+      glowCircle(ctx, pal, s.x, s.y, s.radius, 1.5, s.alpha * 0.85);
       if (s.radius > 16) {
-        neonCircle(ctx, NEON_PALETTE.cyan, s.x, s.y, s.radius * 0.68, 1.0, s.alpha * 0.45);
+        glowCircle(ctx, GLOW_PALETTE.cyan, s.x, s.y, s.radius * 0.68, 1.0, s.alpha * 0.45);
       }
     }
   }

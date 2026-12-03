@@ -1,4 +1,4 @@
-// Cloudflare Worker + Durable Object (WebSocket Hibernation API) — Neon Terrarium
+// Cloudflare Worker + Durable Object (WebSocket Hibernation API) — Terrarium
 // 每個爬蟲箱房間對應獨立的 TerrariumRoom Durable Object，支援多支手機即時倒活餌、噴霧、調 UV 燈與雙向回饋
 
 import { DurableObject } from "cloudflare:workers";

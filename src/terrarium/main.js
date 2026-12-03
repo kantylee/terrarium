@@ -1,8 +1,9 @@
-// 霓虹爬蟲生態箱主入口：
+// 爬蟲生態箱主入口：
 // 1:1 寬屏無變形渲染、雨林/荒漠雙主題、UVB 暖燈 / UV 紫光切換、噴霧加濕、爬蟲選擇面板、
 // 內嵌 3D 活餌罐抽屜與 Cloudflare WS / GitHub Pages P2P 房間掃碼連線
 
 import { BUG_TYPES, BUG_TYPE_ORDER, TERRARIUM_CONFIG } from '../shared/config.js';
+import { initI18n } from '../shared/i18n.js';
 import { TerrariumLink } from '../shared/link.js';
 import {
   MSG_TYPE,
@@ -162,8 +163,8 @@ modeButtons.forEach((btn) => btn.addEventListener('click', () => setViewMode(btn
 btnTheme.addEventListener('click', () => {
   const next = habitat.theme === 'rainforest' ? 'desert' : 'rainforest';
   habitat.setTheme(next);
-  btnTheme.textContent = next === 'rainforest' ? '🌴 賽博雨林' : '🏜️ 霓虹荒漠';
-  showToast(next === 'rainforest' ? '🌴 已切換：賽博雨林苔蘚生態箱' : '🏜️ 已切換：霓虹荒漠廢土生態箱');
+  btnTheme.textContent = next === 'rainforest' ? '🌴 賽博雨林' : '🏜️ 星光荒漠';
+  showToast(next === 'rainforest' ? '🌴 已切換：賽博雨林苔蘚生態箱' : '🏜️ 已切換：星光荒漠廢土生態箱');
 });
 
 // 暖燈 / UV 紫光切換
@@ -234,7 +235,7 @@ const PRESETS = {
     ids: ['chameleon', 'chameleon', 'snake', 'frog', 'frog', 'gecko'],
   },
   desert: {
-    label: '🏜️ 霓虹荒漠（鬆獅蜥＋星龜＋帝王蠍＋守宮）',
+    label: '🏜️ 星光荒漠（鬆獅蜥＋星龜＋帝王蠍＋守宮）',
     theme: 'desert',
     lamp: 'warm',
     ids: ['dragon', 'dragon', 'tortoise', 'scorpion', 'gecko', 'snake'],
@@ -343,7 +344,7 @@ presetButtons.forEach((btn) => {
     const p = PRESETS[btn.dataset.preset];
     if (!p) return;
     habitat.setTheme(p.theme);
-    btnTheme.textContent = p.theme === 'rainforest' ? '🌴 賽博雨林' : '🏜️ 霓虹荒漠';
+    btnTheme.textContent = p.theme === 'rainforest' ? '🌴 賽博雨林' : '🏜️ 星光荒漠';
     habitat.setLamp(p.lamp, null);
     syncLampButton();
     ecosystem.applyPreset(p.ids);
@@ -431,7 +432,7 @@ btnCopyUrl.addEventListener('click', async () => {
 btnNewRoom.addEventListener('click', () => {
   roomCode = generateRoomCode(4);
   try {
-    sessionStorage.setItem('neon-terrarium-room', roomCode);
+    sessionStorage.setItem('terrarium-room', roomCode);
     const url = new URL(window.location.href);
     url.searchParams.set('room', roomCode);
     window.history.replaceState({}, '', url.toString());
@@ -539,3 +540,5 @@ function tick(now) {
 }
 
 requestAnimationFrame(tick);
+
+initI18n();

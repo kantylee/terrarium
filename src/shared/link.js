@@ -1,4 +1,4 @@
-// 三環境自適應即時連線層（獨立給 neon-terrarium 使用）：
+// 三環境自適應即時連線層（獨立給 terrarium 使用）：
 // 1. BroadcastChannel       -> 同機內嵌 3D 道具箱
 // 2. Cloudflare Workers DO  -> 原生 WebSocket (/ws)
 // 3. GitHub Pages 純靜態    -> WebRTC P2P (PeerJS)
@@ -130,7 +130,7 @@ export class TerrariumLink {
   _initBroadcastChannel() {
     if (typeof BroadcastChannel === 'undefined') return;
     try {
-      const chName = this.room ? `neon-terrarium-${this.room}` : 'neon-terrarium-default';
+      const chName = this.room ? `terrarium-${this.room}` : 'terrarium-default';
       this.bc = new BroadcastChannel(chName);
       this.bc.onmessage = (ev) => {
         const msg = ev.data;

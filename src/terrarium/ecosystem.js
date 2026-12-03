@@ -3,9 +3,9 @@
 // - 豹紋守宮 360° 貼玻璃壁自由攀爬
 // - 鬆獅蜥主動尋找 UVB 暖燈光錐攤平曬背＋同類相遇點頭炸鬍鬚示威
 // - 紅眼樹蛙受噴霧加濕激發拋物線彈跳＋鼓喉鳴叫＋彈舌捕蟲
-// - 霓虹星龜慢活啃食＋遇到蛇靠近時害羞縮殼
+// - 星紋陸龜慢活啃食＋遇到蛇靠近時害羞縮殼
 // - 賽博帝王蠍夜間巡邏＋UV 紫光螢光反應
-// - 琥珀蜜露／輻射甲蟲觸發「霓虹蛻皮進化」＋兩隻變異爬蟲相遇孵化迷你小爬蟲寶寶！
+// - 琥珀蜜露／輻射甲蟲觸發「微光蛻皮進化」＋兩隻變異爬蟲相遇孵化迷你小爬蟲寶寶！
 
 import { MUTATIONS, TERRARIUM_CONFIG } from '../shared/config.js';
 import { REPTILE_SPECIES, drawReptile } from './species.js';
@@ -191,7 +191,7 @@ export class TerrariumEcosystem {
       const mutId = bug.type.mutation;
       const mut = MUTATIONS[mutId];
       c.mutation = mutId;
-      // 🧬 霓虹蛻皮：原地留下發光蛻皮殘殼＋進化光環！
+      // 🧬 微光蛻皮：原地留下發光蛻皮殘殼＋進化光環！
       this.habitat.addShedShell(c.x, c.y, c.facing, c.spec.radius, mut.palette);
       this.habitat.addShockwave(c.x, c.y, 0.9, mut.palette);
       this.bugs.spawnSparkle(bug.x, bug.y, mut.palette, 14);

@@ -305,3 +305,11 @@ html, body {
 .modal-actions { margin-top: 4px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
 @media (max-width: 720px) { .tip-inline { display: none; } }
+
+.lang-btn {
+  width: 72px;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
