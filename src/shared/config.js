@@ -123,8 +123,8 @@ export const TERRARIUM_CONFIG = {
   roofY: 36,
   maxSlots: 8,
   maxBugs: 48,
-  m5Width: 320,
-  m5Height: 240,
+  miniWidth: 320,
+  miniHeight: 240,
 };
 
 export const JAR_CONFIG = {

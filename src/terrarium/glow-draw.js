@@ -1,5 +1,5 @@
 // 雙層發光發光線稿繪圖工具
-// 設計思路對應 m5-aquarium 的 line_art：先畫暗光暈外框，再疊亮核心線條
+// 雙層發光向量線稿：先畫外層柔光暈，再疊加內層高亮核心線
 
 export function glowStroke(ctx, palette, drawPath, width = 1.8, alpha = 1.0) {
   ctx.save();

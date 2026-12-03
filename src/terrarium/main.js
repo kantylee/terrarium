@@ -154,7 +154,7 @@ function setViewMode(mode) {
   stageEl.dataset.mode = mode;
   modeButtons.forEach((btn) => btn.classList.toggle('active', btn.dataset.viewMode === mode));
   resizeCanvas();
-  if (mode === 'm5') showToast('📟 M5Stack CoreS3 320×240 擬真視角');
+  if (mode === 'mini') showToast('📟 迷你畫框 320×240 復古視角');
   else if (mode === 'holo') showToast('🔮 分光稜鏡模式（畫面已水平鏡像，純黑底）');
 }
 modeButtons.forEach((btn) => btn.addEventListener('click', () => setViewMode(btn.dataset.viewMode)));
@@ -471,10 +471,10 @@ canvas.addEventListener('contextmenu', (ev) => ev.preventDefault());
 let renderScale = 1;
 function resizeCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  if (viewMode === 'm5') {
-    canvas.width = TERRARIUM_CONFIG.m5Width;
-    canvas.height = TERRARIUM_CONFIG.m5Height;
-    renderScale = TERRARIUM_CONFIG.m5Width / TERRARIUM_CONFIG.refWidth;
+  if (viewMode === 'mini') {
+    canvas.width = TERRARIUM_CONFIG.miniWidth;
+    canvas.height = TERRARIUM_CONFIG.miniHeight;
+    renderScale = TERRARIUM_CONFIG.miniWidth / TERRARIUM_CONFIG.refWidth;
     habitat.resize(TERRARIUM_CONFIG.refWidth, TERRARIUM_CONFIG.refHeight);
   } else {
     const rect = canvas.getBoundingClientRect();

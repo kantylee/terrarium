@@ -179,33 +179,33 @@ html, body {
   overflow: hidden;
 }
 
-.m5-bezel { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.m5-screen-wrap { width: 100%; height: 100%; position: relative; }
-.m5-chin { display: none; }
+.mini-bezel { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.mini-screen-wrap { width: 100%; height: 100%; position: relative; }
+.mini-chin { display: none; }
 #tank-canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
 
-.tank-stage[data-mode="m5"] {
+.tank-stage[data-mode="mini"] {
   background: radial-gradient(circle at center, #0a1c14 0%, #020504 75%);
 }
-.tank-stage[data-mode="m5"] .m5-bezel {
+.tank-stage[data-mode="mini"] .mini-bezel {
   width: auto; height: auto; padding: 20px 20px 14px; border-radius: 26px;
   background: linear-gradient(145deg, #1b241f, #0d1310);
   border: 2px solid #2b4235;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), 0 0 36px rgba(114, 255, 141, 0.14);
 }
-.tank-stage[data-mode="m5"] .m5-screen-wrap {
+.tank-stage[data-mode="mini"] .mini-screen-wrap {
   width: min(560px, 84vw); aspect-ratio: 4 / 3; height: auto;
   border-radius: 8px; overflow: hidden; border: 2px solid #040806;
 }
-.tank-stage[data-mode="m5"] #tank-canvas { image-rendering: pixelated; }
-.tank-stage[data-mode="m5"] .m5-chin {
+.tank-stage[data-mode="mini"] #tank-canvas { image-rendering: pixelated; }
+.tank-stage[data-mode="mini"] .mini-chin {
   display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 12px; padding: 0 6px;
 }
-.m5-brand { font-size: 11px; letter-spacing: 0.2em; color: rgba(180, 230, 200, 0.55); font-weight: 700; }
-.m5-leds { display: flex; gap: 8px; }
-.m5-leds i { width: 7px; height: 7px; border-radius: 50%; background: rgba(114, 255, 141, 0.35); border: 1px solid rgba(114, 255, 141, 0.65); }
+.mini-brand { font-size: 11px; letter-spacing: 0.2em; color: rgba(180, 230, 200, 0.55); font-weight: 700; }
+.mini-leds { display: flex; gap: 8px; }
+.mini-leds i { width: 7px; height: 7px; border-radius: 50%; background: rgba(114, 255, 141, 0.35); border: 1px solid rgba(114, 255, 141, 0.65); }
 
-.tank-stage[data-mode="holo"] .m5-screen-wrap {
+.tank-stage[data-mode="holo"] .mini-screen-wrap {
   width: min(76vh, 92vw); aspect-ratio: 4 / 3; height: auto;
   border: 1px dashed rgba(114, 255, 141, 0.22);
 }

@@ -8,6 +8,7 @@ const EXACT_MAP = {
   '爬蟲生態箱 · Terrarium': 'Reptile Terrarium',
   '3D 微光活餌道具箱 · 3D Bug Jar': '3D Bug Jar · Terrarium',
   '全景爬蟲箱': 'Widescreen',
+  '迷你畫框 (4:3)': 'Mini Frame (4:3)',
   '分光稜鏡鏡像': 'Holo Mirror',
   '初始化中…': 'Connecting…',
   '單機模式（點上方放活餌）': 'Solo Mode (Click inside to feed)',
