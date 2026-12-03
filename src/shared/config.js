@@ -1,0 +1,137 @@
+// 霓虹爬蟲生態箱 (Neon Terrarium) 共用設定檔
+
+export const NEON_PALETTE = {
+  cyan:    { core: '#5efcff', glow: '#0b7e99' },
+  magenta: { core: '#ff58d6', glow: '#8f1370' },
+  amber:   { core: '#ffd15c', glow: '#995b08' },
+  lime:    { core: '#72ff8d', glow: '#147d32' },
+  coral:   { core: '#ff6b6b', glow: '#8f1d28' },
+  violet:  { core: '#b678ff', glow: '#4e2099' },
+  uv:      { core: '#9d5cff', glow: '#3f1285' },
+  uvGlow:  { core: '#2dffea', glow: '#058c7f' },
+  gold:    { core: '#ffe97d', glow: '#99750a' },
+  teal:    { core: '#3dffcf', glow: '#0c7864' },
+  white:   { core: '#e9fbff', glow: '#4c8899' },
+  crimson: { core: '#ff476f', glow: '#990b2f' },
+  orange:  { core: '#ff9a42', glow: '#994206' },
+};
+
+export const MUTATIONS = {
+  volt: {
+    id: 'volt',
+    name: '電弧蛻變',
+    badge: '⚡',
+    speedBoost: 1.25,
+    palette: NEON_PALETTE.cyan,
+  },
+  prism: {
+    id: 'prism',
+    name: '幻彩蛻變',
+    badge: '🌈',
+    speedBoost: 1.18,
+    palette: NEON_PALETTE.magenta,
+  },
+};
+
+export const BUG_TYPES = {
+  cricket: {
+    id: 'cricket',
+    name: '黃金蟋蟀',
+    shortName: '蟋蟀',
+    behavior: 'hop',
+    isGene: false,
+    core: '#ffd866',
+    glow: '#a85f06',
+    hex: 0xffd15c,
+    emissive: 0xff9500,
+    radius: 3.4,
+    attractiveness: 1.25,
+    lifetime: [14, 20],
+  },
+  mealworm: {
+    id: 'mealworm',
+    name: '發光麵包蟲',
+    shortName: '麵包蟲',
+    behavior: 'crawl',
+    isGene: false,
+    core: '#ff9e52',
+    glow: '#9e3e08',
+    hex: 0xff9a42,
+    emissive: 0xd95600,
+    radius: 3.2,
+    attractiveness: 1.05,
+    lifetime: [16, 22],
+  },
+  firefly: {
+    id: 'firefly',
+    name: '霓虹螢火蟲',
+    shortName: '螢火蟲',
+    behavior: 'fly',
+    isGene: false,
+    core: '#7bff8a',
+    glow: '#128538',
+    hex: 0x6bff80,
+    emissive: 0x00d955,
+    radius: 3.6,
+    attractiveness: 1.55,
+    lifetime: [13, 19],
+  },
+  gene_volt: {
+    id: 'gene_volt',
+    name: '電弧基因蟲',
+    shortName: '電弧蟲',
+    behavior: 'hop',
+    isGene: true,
+    mutation: 'volt',
+    core: '#4ff6ff',
+    glow: '#0977a8',
+    hex: 0x4ff6ff,
+    emissive: 0x00b8ff,
+    radius: 4.0,
+    attractiveness: 1.85,
+    lifetime: [14, 20],
+  },
+  gene_prism: {
+    id: 'gene_prism',
+    name: '幻彩基因凍',
+    shortName: '幻彩凍',
+    behavior: 'crawl',
+    isGene: true,
+    mutation: 'prism',
+    core: '#ff66e0',
+    glow: '#8f138a',
+    hex: 0xff5ce0,
+    emissive: 0xd400ff,
+    radius: 4.2,
+    attractiveness: 2.0,
+    lifetime: [15, 21],
+  },
+};
+
+export const BUG_TYPE_ORDER = [
+  'cricket',
+  'mealworm',
+  'firefly',
+  'gene_volt',
+  'gene_prism',
+];
+
+export const TERRARIUM_CONFIG = {
+  refWidth: 640,
+  refHeight: 480,
+  roofY: 36,
+  maxSlots: 8,
+  maxBugs: 48,
+  m5Width: 320,
+  m5Height: 240,
+};
+
+export const JAR_CONFIG = {
+  particleCount: 110,
+  pourStartDeg: 28,
+  pourFullDeg: 95,
+  maxPourPerSec: 18,
+  refillDeg: 18,
+  refillRate: 30,
+  sendIntervalMs: 95,
+};

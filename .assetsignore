@@ -1,0 +1,9 @@
+.git
+.gitignore
+.certs
+worker
+wrangler.jsonc
+server.py
+README.md
+__pycache__
+.DS_Store

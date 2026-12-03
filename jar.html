@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D 霓虹活餌道具箱 · Neon Bug Jar</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23030c08'/%3E%3Crect x='18' y='20' width='28' height='32' rx='6' fill='none' stroke='%2372ff8d' stroke-width='4'/%3E%3Cpath d='M23 14h18' stroke='%23ffd15c' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles/jar.css" />
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="jar-stage" class="jar-stage"></div>
+
+  <header class="top-bar">
+    <div class="meter-group">
+      <div class="fill-track" title="活餌存量">
+        <div id="fill-bar" class="fill-bar"></div>
+      </div>
+      <span id="angle-readout" class="angle-readout">0°</span>
+    </div>
+    <button id="btn-sensor" class="sensor-btn">🧭 啟用陀螺儀</button>
+  </header>
+
+  <div id="room-join-bar" class="room-join-bar">
+    <input id="room-input" type="text" maxlength="8" placeholder="輸入爬蟲箱 4 碼房號" autocomplete="off" />
+    <button id="btn-join-room" class="join-btn">連線</button>
+    <a class="tank-link" href="./index.html">開爬蟲箱 →</a>
+  </div>
+
+  <div id="feedback-pill" class="feedback-pill"></div>
+
+  <!-- 💦 噴霧道具覆蓋層 -->
+  <div id="mist-overlay" class="tool-overlay">
+    <button id="btn-big-mist" class="big-circle-btn mist">
+      <span class="big-icon">💦</span>
+      <span>按壓噴出霓虹水霧</span>
+      <small>提升濕度，讓樹蛙興奮鳴叫彈跳！</small>
+    </button>
+  </div>
+
+  <!-- 🔦 移動暖燈 / UV 紫光燈控制面板 -->
+  <div id="lamp-overlay" class="tool-overlay lamp-overlay">
+    <button id="btn-lamp-mode" class="lamp-mode-btn">☀️ 目前：UVB 曬背暖燈</button>
+    <div id="lamp-pad" class="lamp-pad">
+      <div class="lamp-guide">👈 左右滑動移動燈光位置 👉<br><small>暖燈吸引鬆獅蜥曬背 · 紫光讓帝王蠍發螢光</small></div>
+      <div id="lamp-dot" class="lamp-dot"></div>
+    </div>
+  </div>
+
+  <!-- 🫧 敲玻璃覆蓋層 -->
+  <div id="tap-overlay" class="tool-overlay">
+    <button id="btn-big-tap" class="big-circle-btn tap">
+      <span class="big-icon">🫧</span>
+      <span>點一下敲爬蟲箱玻璃</span>
+      <small>鬆獅蜥會炸鬍鬚、星龜會縮進殼裡！</small>
+    </button>
+  </div>
+
+  <footer class="controls-dock">
+    <div id="sensor-hint" class="sensor-hint">歪斜手機或左右拖曳罐子倒活餌（立起自動補滿）</div>
+
+    <div class="slider-row">
+      <span>◀ 左倒</span>
+      <input id="tilt-slider" type="range" min="-105" max="105" value="0" step="1" aria-label="傾斜角度" />
+      <span>右倒 ▶</span>
+    </div>
+
+    <!-- 5 種活餌 & 煉金基因蟲 -->
+    <div class="pill-row potion-grid">
+      <button class="pill active" data-bug="cricket">🦗 蟋蟀</button>
+      <button class="pill" data-bug="mealworm">🪱 麵包蟲</button>
+      <button class="pill" data-bug="firefly">✨ 螢火蟲</button>
+      <button class="pill potion" data-bug="gene_volt">⚡ 電弧蟲</button>
+      <button class="pill potion" data-bug="gene_prism">🌈 幻彩凍</button>
+    </div>
+
+    <!-- 4 大養爬道具 -->
+    <div class="pill-row tool-row-4">
+      <button class="tool-btn active" data-tool="jar">🦗 活餌罐</button>
+      <button class="tool-btn" data-tool="mist">💦 噴霧瓶</button>
+      <button class="tool-btn" data-tool="lamp">🔦 暖/UV燈</button>
+      <button class="tool-btn" data-tool="tap">🫧 敲玻璃</button>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/jar/main.js"></script>
+</body>
+</html>

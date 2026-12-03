@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>霓虹爬蟲生態箱 · Neon Terrarium</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23030c08'/%3E%3Cpath d='M48 28c-6-10-20-10-26 2-5 10-12 6-10 14 2 6 10 4 8-2' fill='none' stroke='%2372ff8d' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='40' cy='25' r='3' fill='%23ffd15c'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles/terrarium.css" />
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部極簡狀態列 -->
+    <header class="hud-top">
+      <div class="brand">
+        <span class="brand-title">NEON TERRARIUM</span>
+        <button id="room-pill" class="room-pill" title="點擊複製手機道具箱連結">房號 ----</button>
+        <span id="env-badge" class="env-badge">🌡️ 28.5°C · 💧 62%</span>
+        <span class="conn-badge">
+          <span id="conn-dot" class="dot standby"></span>
+          <span id="conn-text">初始化中…</span>
+        </span>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="顯示模式">
+        <button class="chip active" data-view-mode="full">全景爬蟲箱</button>
+        <button class="chip" data-view-mode="m5">M5 CoreS3 (320×240)</button>
+        <button class="chip" data-view-mode="holo">分光稜鏡鏡像</button>
+      </div>
+    </header>
+
+    <!-- 爬蟲箱主舞台 -->
+    <main id="tank-stage" class="tank-stage" data-mode="full">
+      <div class="m5-bezel">
+        <div class="m5-screen-wrap">
+          <canvas id="tank-canvas"></canvas>
+        </div>
+        <div class="m5-chin">
+          <span class="m5-brand">M5STACK · TERRARIUM SIM</span>
+          <span class="m5-leds"><i></i><i></i><i></i></span>
+        </div>
+      </div>
+
+      <div id="tank-toast" class="toast"></div>
+    </main>
+
+    <!-- 底部控制列 -->
+    <footer class="hud-bottom">
+      <div class="controls-left">
+        <button id="btn-inline-jar" class="action-btn primary">🦗 內嵌 3D 道具箱</button>
+        <button id="btn-qr" class="action-btn accent">📱 手機掃碼</button>
+        <button id="btn-species" class="action-btn">🦎 爬蟲選擇</button>
+        <button id="btn-theme" class="action-btn active">🌴 賽博雨林</button>
+        <button id="btn-lamp" class="action-btn">☀️ UVB 暖燈</button>
+        <button id="btn-mist" class="action-btn">💦 噴霧加濕</button>
+        <button id="btn-bug-type" class="action-btn">🦗 黃金蟋蟀</button>
+        <button id="btn-tap" class="action-btn">🫧 敲玻璃</button>
+        <button id="btn-sound" class="action-btn">🔇 音效：關</button>
+      </div>
+      <div class="controls-right">
+        <span id="stats-line" class="stats-line">60 FPS · 準備就緒</span>
+        <span class="tip-inline">點頂部移動燈具 · 點箱內放活餌 · 右鍵敲缸</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 左側爬蟲物種選擇控制台 -->
+  <aside id="species-panel" class="species-panel" aria-label="爬蟲物種選擇">
+    <div class="drawer-header">
+      <span>🦎 自訂爬蟲陣容（最多 12 隻）</span>
+      <button id="btn-close-species" class="icon-btn" title="關閉">✕</button>
+    </div>
+
+    <div class="preset-row">
+      <button class="preset-chip" data-preset="rainforest">🌴 雨林奇觀</button>
+      <button class="preset-chip" data-preset="desert">🏜️ 霓虹荒漠</button>
+      <button class="preset-chip" data-preset="chameleon">🦎 變色龍軍團</button>
+      <button class="preset-chip" data-preset="uv_night">🔮 UV 暗夜蠍派對</button>
+    </div>
+
+    <div id="species-list" class="species-list"></div>
+  </aside>
+
+  <!-- 側邊內嵌 3D 活餌道具抽屜 -->
+  <aside id="inline-jar-drawer" class="jar-drawer" aria-label="內嵌 3D 活餌道具箱">
+    <div class="drawer-header">
+      <span>🦗 3D 活餌罐／噴霧／UV 燈（免手機試玩）</span>
+      <button id="btn-close-drawer" class="icon-btn" title="關閉">✕</button>
+    </div>
+    <iframe id="inline-jar-frame" title="3D Bug Jar Toolbox"></iframe>
+  </aside>
+
+  <!-- 手機連線 QR Code 彈窗 -->
+  <div id="qr-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>📱 手機掃碼養爬 · 房號 <span id="qr-room-code">----</span></h2>
+        <button id="btn-close-qr" class="icon-btn" title="關閉">✕</button>
+      </div>
+      <p class="modal-sub">掃描 QR Code 把手機變成 3D 活餌蟲罐、噴霧瓶與 UV 紫光燈，支援多支手機同樂！</p>
+      <div class="qr-box">
+        <canvas id="qr-canvas"></canvas>
+      </div>
+      <code id="qr-url" class="qr-url">載入中…</code>
+      <p id="qr-hint" class="qr-hint"></p>
+      <div class="modal-actions">
+        <button id="btn-copy-url" class="action-btn primary">📋 複製手機連結</button>
+        <button id="btn-new-room" class="action-btn">🎲 換新房號</button>
+        <button id="qr-proto-toggle" class="action-btn" style="display:none">切換模式</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/terrarium/main.js"></script>
+</body>
+</html>
