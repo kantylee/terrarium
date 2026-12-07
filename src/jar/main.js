@@ -3,6 +3,7 @@
 
 import { BUG_TYPES, JAR_CONFIG } from '../shared/config.js';
 import { initI18n } from '../shared/i18n.js';
+import { JarAudioEngine } from '../shared/jar-audio.js';
 import { TerrariumLink } from '../shared/link.js';
 import { MSG_TYPE, getOrCreateRoomCode, sanitizeRoomCode } from '../shared/protocol.js';
 import { BugJarPhysics } from './jar-physics.js';
@@ -39,6 +40,27 @@ if (!isEmbedded && !roomCode) roomJoinBar.classList.add('visible');
 const link = new TerrariumLink('jar', { room: roomCode, embedded: isEmbedded });
 const physics = new BugJarPhysics();
 const scene = new BugJarScene(stageEl);
+
+const jarAudio = new JarAudioEngine({
+  enabled: !isEmbedded,
+  defaultThrottleMs: 80,
+  recipes: {
+    lamp: (s) => ({
+      throttleMs: 80,
+      layers: [
+        { type: 'tone', wave: 'sine', freq: s.mode === 'uv' ? 820 : 520, freqEnd: s.mode === 'uv' ? 1040 : 620, duration: 0.06, gain: 0.055, attack: 0.005 },
+      ],
+    }),
+    mutate: {
+      throttleMs: 80,
+      layers: [
+        { type: 'tone', wave: 'triangle', freq: 440, freqEnd: 659.25, duration: 0.12, gain: 0.085, attack: 0.006 },
+        { type: 'tone', wave: 'sine', freq: 880, freqEnd: 1174.66, duration: 0.16, delay: 0.06, gain: 0.08, attack: 0.008 },
+      ],
+    },
+  },
+});
+jarAudio.bindToggleButton(document.getElementById('btn-jar-sound'));
 
 let currentBugId = 'dubia';
 let currentTool = 'jar'; // 'jar' | 'mist' | 'lamp'
@@ -107,6 +129,7 @@ bugButtons.forEach((btn) => {
         : spec.behavior === 'scuttle' ? 1.15 : 0.25;
     physics.setLiveliness(liveliness);
     physics.resetFull();
+    jarAudio.play('uiTap');
   });
 });
 
@@ -116,6 +139,7 @@ function setTool(tool) {
   toolButtons.forEach((b) => b.classList.toggle('active', b.dataset.tool === tool));
   mistOverlay.classList.toggle('active', tool === 'mist');
   lampOverlay.classList.toggle('active', tool === 'lamp');
+  jarAudio.play('uiTap');
 }
 toolButtons.forEach((btn) => btn.addEventListener('click', () => setTool(btn.dataset.tool)));
 
@@ -125,6 +149,7 @@ mistBtn.addEventListener('pointerdown', () => {
   mistBtn.classList.add('pulse');
   setTimeout(() => mistBtn.classList.remove('pulse'), 180);
   if (navigator.vibrate) navigator.vibrate([15, 20, 15]);
+  jarAudio.play('mist');
   showFeedback('💦 噴出微光水霧！濕度上升中');
 });
 
@@ -135,6 +160,7 @@ btnLampMode.addEventListener('click', () => {
   btnLampMode.classList.toggle('uv', lampMode === 'uv');
   lampDot.classList.toggle('uv', lampMode === 'uv');
   link.send(MSG_TYPE.LAMP, { mode: lampMode }, 'tank');
+  jarAudio.play('lamp', { mode: lampMode });
   showFeedback(lampMode === 'uv' ? '🔮 已切換 UV 紫光燈！' : '☀️ 已切換 UVB 暖燈！');
 });
 
@@ -148,6 +174,7 @@ function sendLampPos(ev) {
   if (now - lastLampSent > 40) {
     lastLampSent = now;
     link.send(MSG_TYPE.LAMP, { mode: lampMode, xNorm: nx }, 'tank');
+    jarAudio.play('lamp', { mode: lampMode, xNorm: nx });
   }
 }
 lampPad.addEventListener('pointerdown', (ev) => {
@@ -171,16 +198,19 @@ function showFeedback(text) {
 link.on(MSG_TYPE.EATEN, (data) => {
   eatenTotal++;
   if (navigator.vibrate) navigator.vibrate(15);
+  jarAudio.play('eat');
   showFeedback(`🦎 ${data.species || '爬蟲'}${data.method || '捕食'}！(${eatenTotal})`);
 });
 
 link.on(MSG_TYPE.MUTATE, (data) => {
   if (navigator.vibrate) navigator.vibrate([20, 30, 45]);
+  jarAudio.play('mutate');
   showFeedback(`🧬 ${data.species}蛻皮進化：${data.label}！`);
 });
 
 link.on(MSG_TYPE.HATCH, (data) => {
   if (navigator.vibrate) navigator.vibrate([25, 25, 25, 25, 50]);
+  jarAudio.play('celebrate');
   showFeedback(`🥚 孵化變異寶寶：${data.species}！`);
 });
 
@@ -205,7 +235,14 @@ function loop(now) {
 
   const tiltDeg = currentTool === 'jar' ? tiltInput.update(dt) : 0;
   const poured = physics.step(dt, tiltDeg);
-  if (poured > 0) pendingPourCount += poured;
+  if (poured > 0) {
+    pendingPourCount += poured;
+    jarAudio.play('pour', {
+      tiltDeg,
+      fillRatio: physics.fillRatio,
+      pitchScale: BUG_TYPES[currentBugId]?.behavior === 'moth' ? 1.2 : 0.95,
+    });
+  }
 
   if (pendingPourCount > 0 && now - lastSendTime >= JAR_CONFIG.sendIntervalMs) {
     const batch = pendingPourCount;
