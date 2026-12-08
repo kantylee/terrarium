@@ -12,6 +12,9 @@ const ICE_SERVERS = [
   { urls: 'stun:stun.cloudflare.com:3478' },
 ];
 
+const HIGH_FREQ_TYPES = new Set(['lure', 'scritch', 'flashlight', 'brush', 'finger', 'perch', 'tilt']);
+const THROTTLE_MS = 50;
+
 export class TerrariumLink {
   constructor(role, options = {}) {
     this.role = role; // 'tank' | 'jar'
@@ -40,6 +43,7 @@ export class TerrariumLink {
     this.jarConn = null;
     this._reconnectTimer = null;
     this._wsPingTimer = null;
+    this._throttleState = new Map();
 
     this._initBroadcastChannel();
     if (!this.embedded) {
@@ -178,13 +182,14 @@ export class TerrariumLink {
       clearInterval(this._wsPingTimer);
       this._wsPingTimer = setInterval(() => {
         if (this.ws === ws && ws.readyState === WebSocket.OPEN) {
-          try { ws.send(JSON.stringify({ type: '_ping' })); } catch {}
+          try { ws.send('ping'); } catch {}
         }
       }, 25000);
     };
 
     ws.onmessage = (ev) => {
       if (this.ws !== ws) return;
+      if (ev.data === 'pong') return;
       let msg;
       try { msg = JSON.parse(ev.data); } catch { return; }
       if (msg.type === '_pong') return;
@@ -390,7 +395,16 @@ export class TerrariumLink {
     this.ssePeers = { tanks: 0, jars: 0 };
   }
 
+  _clearThrottleTimers() {
+    for (const state of this._throttleState.values()) {
+      if (state.timer) clearTimeout(state.timer);
+      state.timer = null;
+      state.pending = null;
+    }
+  }
+
   _teardownAllRemote() {
+    this._clearThrottleTimers();
     this._teardownWS();
     this._teardownPeer();
     this._teardownSSE();
@@ -418,6 +432,56 @@ export class TerrariumLink {
 
   send(type, payload = {}, to = null) {
     const target = to || (this.role === 'jar' ? 'tank' : 'jar');
+    if (HIGH_FREQ_TYPES.has(type)) {
+      const key = `${type}:${target}`;
+      let state = this._throttleState.get(key);
+      if (!state) {
+        state = { lastSent: 0, timer: null, pending: null };
+        this._throttleState.set(key, state);
+      }
+
+      if (payload?.active === false) {
+        if (state.timer) {
+          clearTimeout(state.timer);
+          state.timer = null;
+        }
+        state.pending = null;
+        state.lastSent = Date.now();
+        this._sendNow(type, payload, target);
+        return;
+      }
+
+      const now = Date.now();
+      const elapsed = now - state.lastSent;
+      if (elapsed >= THROTTLE_MS) {
+        if (state.timer) {
+          clearTimeout(state.timer);
+          state.timer = null;
+        }
+        state.pending = null;
+        state.lastSent = now;
+        this._sendNow(type, payload, target);
+      } else {
+        state.pending = { type, payload, target };
+        if (!state.timer) {
+          state.timer = setTimeout(() => {
+            state.timer = null;
+            const p = state.pending;
+            state.pending = null;
+            if (p) {
+              state.lastSent = Date.now();
+              this._sendNow(p.type, p.payload, p.target);
+            }
+          }, THROTTLE_MS - elapsed);
+        }
+      }
+      return;
+    }
+
+    this._sendNow(type, payload, target);
+  }
+
+  _sendNow(type, payload = {}, target) {
     const msgId = `${this.clientId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const enrichedPayload = { ...payload, senderId: this.clientId, _msgId: msgId };
     const envelope = { id: msgId, from: this.role, senderId: this.clientId, to: target, type, payload: enrichedPayload };
