@@ -8,7 +8,17 @@
 // - 琥珀蜜露／輻射甲蟲觸發「微光蛻皮進化」＋兩隻變異爬蟲相遇孵化迷你小爬蟲寶寶！
 
 import { MUTATIONS, TERRARIUM_CONFIG } from '../shared/config.js';
+import { computeMatrixForce } from '../shared/species-matrix.js';
 import { REPTILE_SPECIES, drawReptile } from './species.js';
+
+const REPTILE_MATRIX = {
+  tortoise: { snake: -0.85, scorpion: -0.55 },
+  dragon: { dragon: -0.55, snake: -0.3 },
+  frog: { snake: -0.75, scorpion: -0.7, frog: 0.25 },
+  gecko: { snake: -0.7, scorpion: -0.65 },
+  snake: { frog: 0.25, gecko: 0.2, snake: -0.4 },
+  scorpion: { scorpion: -0.6 },
+};
 
 export class TerrariumEcosystem {
   constructor(habitat, bugSystem, callbacks = {}) {
@@ -459,7 +469,17 @@ export class TerrariumEcosystem {
           c.targetX = Math.max(36, Math.min(w - 36, c.targetX));
           const dx = c.targetX - c.x;
           const spd = (groundBug ? s.speed * 1.55 : s.speed) * boost;
-          const desiredVx = Math.abs(dx) < 8 ? 0 : Math.sign(dx) * spd;
+          let desiredVx = Math.abs(dx) < 8 ? 0 : Math.sign(dx) * spd;
+          if (!groundBug) {
+            const mf = computeMatrixForce(s.id, c.x, c.y, this.creatures, REPTILE_MATRIX, {
+              rMin: 36,
+              rMax: 150,
+              strength: 18,
+              getId: (o) => o.spec.id,
+              skip: (o) => o === c,
+            });
+            desiredVx += mf.fx;
+          }
           c.vx += (desiredVx - c.vx) * Math.min(1, dt * 4.5);
           c.x += c.vx * dt;
           if (Math.abs(c.vx) > 2) c.facing = c.vx >= 0 ? 1 : -1;

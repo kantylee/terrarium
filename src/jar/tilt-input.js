@@ -1,6 +1,8 @@
 // 手機陀螺儀 (DeviceOrientation) + 滑鼠/觸控拖曳雙輸入模組
 // 同時支援 iOS Safari requestPermission()、Android Chrome、以及桌面/HTTP 拖曳傾倒
 
+import { TiltSmoother } from '../shared/motion-filter.js';
+
 export class TiltInput {
   constructor(onStatusChange = () => {}) {
     this.onStatusChange = onStatusChange;
@@ -10,6 +12,7 @@ export class TiltInput {
     this.isDragging = false;
     this.currentAngle = 0;
     this.mode = 'manual'; // 'sensor' | 'manual'
+    this._smoother = new TiltSmoother();
     this._boundOrientation = (ev) => this._onOrientation(ev);
     this._gotReading = false;
   }
@@ -67,16 +70,7 @@ export class TiltInput {
       this.onStatusChange('陀螺儀已連線 · 歪斜手機即可倒魚食');
     }
 
-    // 依螢幕方向取左右傾角（直握時 gamma 為左右傾角 -90 ~ +90）
-    let angle = ev.gamma || 0;
-    const beta = ev.beta || 0;
-
-    // 處理手機翻超過 90° 時 gamma 跳號問題
-    if (Math.abs(beta) > 105) {
-      angle = angle >= 0 ? 180 - angle : -180 - angle;
-    }
-
-    this.sensorAngle = Math.max(-115, Math.min(115, angle * 1.15));
+    this.sensorAngle = this._smoother.feedOrientation(ev.gamma, ev.beta, 1.15, 115);
   }
 
   setManualAngle(deg) {
