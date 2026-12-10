@@ -3,6 +3,31 @@
 // 2. 分通道節流（預設 80ms，防止滑動/倒顆粒高頻連發爆音或耗盡 CPU）
 // 3. 狀態綁定配方合成（支援 tone 振盪器 + noise 濾波噪音層與動態狀態參數）
 
+import { triggerHaptic } from './haptics.js';
+
+const RECIPE_HAPTIC_MAP = {
+  uiTap: 'selection',
+  pour: 'light',
+  tap: 'medium',
+  bell: 'medium',
+  knock: 'medium',
+  sumo: 'medium',
+  breeze: 'medium',
+  spook: 'warning',
+  mist: 'double',
+  borb: 'double',
+  pupate: 'double',
+  chrysalis: 'double',
+  eatFav: 'double',
+  sipFav: 'double',
+  mutate: 'double',
+  eat: 'light',
+  chirp: 'light',
+  land: 'light',
+  celebrate: 'success',
+  eclose: 'success',
+};
+
 const BASE_RECIPES = {
   uiTap: {
     throttleMs: 45,
@@ -188,7 +213,6 @@ export class JarAudioEngine {
   }
 
   play(recipeId, state = {}) {
-    if (!this._enabled) return false;
     const raw = this.recipes[recipeId];
     if (!raw) return false;
 
@@ -205,10 +229,21 @@ export class JarAudioEngine {
     }
     this._lastPlayed.set(recipeId, nowMs);
 
-    if (!this.unlock() || !this.ctx) return false;
+    const hapticPreset = state?.haptic === false ? null : (spec.haptic ?? RECIPE_HAPTIC_MAP[recipeId] ?? null);
+    if (!this._enabled) {
+      if (hapticPreset) triggerHaptic(hapticPreset);
+      return false;
+    }
+
+    if (!this.unlock() || !this.ctx) {
+      if (hapticPreset) triggerHaptic(hapticPreset);
+      return false;
+    }
 
     const baseTime = Number(this.ctx.currentTime || 0);
     const dest = this.masterGain || this.ctx.destination;
+
+    if (hapticPreset) triggerHaptic(hapticPreset);
 
     for (const layer of spec.layers) {
       if (layer.type === 'noise') {

@@ -3,7 +3,22 @@
 // 紅眼樹蛙跳躍鼓喉、星龜縮殼、帝王蠍 UV 紫光真實毒液青螢光！
 
 import { GLOW_PALETTE } from '../shared/config.js';
+import { ProceduralGait } from '../shared/leg-ik.js';
 import { glowCircle, glowDot, glowLine, glowStroke } from './glow-draw.js';
+
+const GECKO_LEG_DEFS = [
+  { hipX: 6, hipY: -5, restX: 11, restY: -13, l1: 6.2, l2: 6.2, bendDir: -1, group: 0 },
+  { hipX: 6, hipY: 5, restX: 11, restY: 13, l1: 6.2, l2: 6.2, bendDir: 1, group: 1 },
+  { hipX: -7, hipY: -4, restX: -11, restY: -12, l1: 6.0, l2: 6.0, bendDir: 1, group: 1 },
+  { hipX: -7, hipY: 4, restX: -11, restY: 12, l1: 6.0, l2: 6.0, bendDir: -1, group: 0 },
+];
+
+const SCORPION_LEG_DEFS = [
+  { hipX: -6, hipY: -2, restX: -9, restY: 4.5, l1: 4.6, l2: 4.8, bendDir: -1, group: 0 },
+  { hipX: -1, hipY: -2, restX: -2, restY: 4.5, l1: 4.6, l2: 4.8, bendDir: -1, group: 1 },
+  { hipX: 4, hipY: -2, restX: 5, restY: 4.5, l1: 4.6, l2: 4.8, bendDir: 1, group: 0 },
+  { hipX: 9, hipY: -2, restX: 11, restY: 4.5, l1: 4.6, l2: 4.8, bendDir: 1, group: 1 },
+];
 
 export const REPTILE_SPECIES = [
   {
@@ -316,12 +331,24 @@ function drawGecko(ctx, s, e, time) {
     c.quadraticCurveTo(15, 7, 20, 0);
   }, 1.65);
 
-  // 四隻張開的爬壁小爪
+  // 四隻張開的爬壁小爪（世界座標鎖腳＋2D 兩骨解析 IK，告別滑步）
+  if (!e._gait) {
+    e._gait = new ProceduralGait(GECKO_LEG_DEFS, {
+      stepThreshold: 8.5,
+      stepHeight: 3.2,
+      stepSpeed: 8.5,
+      leadFactor: 0.35,
+      liftAxis: 'out',
+    });
+  }
+  const sc = e.scale ?? 1.0;
+  const ikLegs = e._gait.updateAndSolve(e.x, e.y, e.heading || 0, sc, sc, time);
   glowStroke(ctx, s.palette, (c) => {
-    c.moveTo(6, -5);  c.lineTo(10 + step, -13);
-    c.moveTo(6, 5);   c.lineTo(10 - step, 13);
-    c.moveTo(-7, -4); c.lineTo(-10 - step, -12);
-    c.moveTo(-7, 4);  c.lineTo(-10 + step, 12);
+    for (const lg of ikLegs) {
+      c.moveTo(lg.hx, lg.hy);
+      c.lineTo(lg.kx, lg.ky);
+      c.lineTo(lg.fx, lg.fy);
+    }
   }, 1.35);
 
   // 流光豹紋圓點
@@ -469,13 +496,23 @@ function drawScorpion(ctx, s, e, time, uvLit) {
     c.lineTo(25, -5);
   }, uvLit ? 2.0 : 1.55);
 
-  // 4 對步足
+  // 4 對步足（世界座標鎖腳＋2D 兩骨解析 IK 交替步態）
+  if (!e._gait) {
+    e._gait = new ProceduralGait(SCORPION_LEG_DEFS, {
+      stepThreshold: 7.5,
+      stepHeight: 3.0,
+      stepSpeed: 9.5,
+      leadFactor: 0.3,
+      liftAxis: 'up',
+    });
+  }
+  const sc = e.scale ?? 1.0;
+  const ikLegs = e._gait.updateAndSolve(e.x, e.y, 0, (e.facing || 1) * sc, sc, time);
   glowStroke(ctx, s.palette, (c) => {
-    for (let k = -1; k <= 2; k++) {
-      const bx = k * 5;
-      const lift = (k % 2 === 0 ? walk : -walk);
-      c.moveTo(bx, -1);
-      c.lineTo(bx + 2, 4 + lift);
+    for (const lg of ikLegs) {
+      c.moveTo(lg.hx, lg.hy);
+      c.lineTo(lg.kx, lg.ky);
+      c.lineTo(lg.fx, lg.fy);
     }
   }, 1.15, 0.9);
 

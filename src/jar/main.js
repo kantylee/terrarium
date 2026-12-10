@@ -148,7 +148,6 @@ mistBtn.addEventListener('pointerdown', () => {
   link.send(MSG_TYPE.MIST, { xNorm: 0.25 + Math.random() * 0.5, strength: 1.0 }, 'tank');
   mistBtn.classList.add('pulse');
   setTimeout(() => mistBtn.classList.remove('pulse'), 180);
-  if (navigator.vibrate) navigator.vibrate([15, 20, 15]);
   jarAudio.play('mist');
   showFeedback('💦 噴出微光水霧！濕度上升中');
 });
@@ -197,19 +196,16 @@ function showFeedback(text) {
 
 link.on(MSG_TYPE.EATEN, (data) => {
   eatenTotal++;
-  if (navigator.vibrate) navigator.vibrate(15);
   jarAudio.play('eat');
   showFeedback(`🦎 ${data.species || '爬蟲'}${data.method || '捕食'}！(${eatenTotal})`);
 });
 
 link.on(MSG_TYPE.MUTATE, (data) => {
-  if (navigator.vibrate) navigator.vibrate([20, 30, 45]);
   jarAudio.play('mutate');
   showFeedback(`🧬 ${data.species}蛻皮進化：${data.label}！`);
 });
 
 link.on(MSG_TYPE.HATCH, (data) => {
-  if (navigator.vibrate) navigator.vibrate([25, 25, 25, 25, 50]);
   jarAudio.play('celebrate');
   showFeedback(`🥚 孵化變異寶寶：${data.species}！`);
 });
